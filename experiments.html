@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiments · FIZIKIFY</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FIZIKIFY experiment list, KSSM Form 4 and Form 5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/fizikify.css">
+<style>
+/* Experiment list: ready cards first, then Form 4 / Form 5 tabs with every chapter. */
+html,body{height:auto}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--panel)}
+.lang button{border:0;background:transparent;border-radius:99px;padding:6px 14px;font-weight:600;font-size:13px;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.back{color:var(--muted);text-decoration:none;font-weight:500}
+.back:hover{color:var(--ink)}
+.pagehead h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,4.6vw,46px);margin:0 0 6px;text-wrap:balance}
+.pagehead p{margin:0;color:var(--muted);font-size:15.5px;max-width:60ch}
+.formtabs{display:inline-flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
+.formtabs button{border:0;background:transparent;border-radius:9px;padding:9px 18px;font-family:var(--f-display);font-weight:600;font-size:16px;color:var(--muted)}
+.formtabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.chcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chcard .num{font-family:var(--f-mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.chcard h3{margin:0;font-family:var(--f-display);font-weight:600;font-size:19px}
+.chcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.chcard li a,.chcard li span{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;font-size:14px;text-decoration:none}
+.chcard li a{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.chcard li a:hover{outline:1.5px solid var(--accent)}
+.chcard li a em{font-style:normal;color:var(--accent);font-size:12.5px;white-space:nowrap}
+.chcard li span{color:var(--muted)}
+.chcard li span em{font-style:normal;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;white-space:nowrap}
+.chcard .prog{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="home"><div class="home-in">
+  <header class="top" style="justify-content:space-between">
+    <a class="brand" href="index.html" aria-label="FIZIKIFY">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="3" rx="1.5" fill="var(--ink)"/><line x1="16" y1="7" x2="23" y2="24" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23.5" cy="25" r="4.5" fill="var(--accent)"/><path d="M8 24 a10 10 0 0 0 8 3" stroke="var(--muted)" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+      FIZIKIFY
+    </a>
+    <div class="lang" role="group" aria-label="Language / Bahasa"><button data-lang="en" aria-pressed="true">EN</button><button data-lang="ms" aria-pressed="false">BM</button></div>
+  </header>
+  <a class="back" href="index.html" data-i18n="back">← Back to home</a>
+  <section class="pagehead">
+    <h1 data-i18n="title">Choose an experiment</h1>
+    <p data-i18n="sub">Every chapter of the KSSM Physics syllabus. Highlighted experiments are ready to open; the rest are being added one at a time.</p>
+  </section>
+  <section>
+    <h2 class="sec-title" data-i18n="readyT">Ready to open</h2>
+    <div class="cards" id="liveCards"></div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <div class="formtabs" role="tablist" id="formTabs"></div>
+    <div class="chgrid" id="chGrid"></div>
+  </section>
+  <p class="foot" data-i18n="foot">FIZIKIFY runs entirely in your browser. Free, with no sign-in and no data collected.</p>
+</div></div>
+<script src="assets/catalog.js"></script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const TEXT = {
+    en:{ back:'← Back to home', title:'Choose an experiment', sub:'Every chapter of the KSSM Physics syllabus. Highlighted experiments are ready to open; the rest are being added one at a time.',
+      readyT:'Ready to open', go:'Open experiment →', open:'Open', soon:'Soon', ch:'Chapter', prog:(r,a)=>`${r} of ${a} ready`,
+      foot:'FIZIKIFY runs entirely in your browser. Free, with no sign-in and no data collected.' },
+    ms:{ back:'← Kembali ke laman utama', title:'Pilih eksperimen', sub:'Setiap bab dalam sukatan pelajaran Fizik KSSM. Eksperimen yang diserlahkan sudah sedia dibuka; yang lain sedang ditambah satu demi satu.',
+      readyT:'Sedia dibuka', go:'Buka eksperimen →', open:'Buka', soon:'Akan datang', ch:'Bab', prog:(r,a)=>`${r} daripada ${a} sedia`,
+      foot:'FIZIKIFY berjalan sepenuhnya dalam pelayar web anda. Percuma, tanpa log masuk dan tiada data dikumpul.' }
+  };
+  let lang = FZ.getLang(), form = 0;
+  try { const f = +sessionStorage.getItem('fizikify-form'); if (f===0 || f===1) form = f; } catch(e){}
+  function render(){
+    const t = TEXT[lang];
+    FZ.applyText({en:TEXT.en, ms:TEXT.ms}, lang);
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang===lang));
+    $('#liveCards').innerHTML = FZ.live(lang).map(e => `<a class="card" href="experiments/${e.id}.html">
+      <span class="chip" style="align-self:flex-start">${e.form} · ${FZ.T[lang].ch} ${e.ch} ${e.chTitle}</span><h3>${e.title}</h3><p>${e.desc}</p><span class="go">${t.go}</span></a>`).join('');
+    $('#formTabs').innerHTML = FZ.CAT.map((F,i) => `<button role="tab" data-f="${i}" aria-selected="${i===form}">${F[lang]}</button>`).join('');
+    $('#chGrid').innerHTML = FZ.CAT[form].chapters.map(C => {
+      const ready = C.ex.filter(e=>e.id).length;
+      return `<article class="chcard"><span class="num">${t.ch} ${C.n}</span><h3>${C[lang]}</h3><ul>${C.ex.map(e => e.id
+        ? `<li><a href="experiments/${e.id}.html">${e[lang]}<em>${t.open} →</em></a></li>`
+        : `<li><span>${e[lang]}<em>${t.soon}</em></span></li>`).join('')}</ul><span class="prog">${t.prog(ready, C.ex.length)}</span></article>`; }).join('');
+    document.title = (lang==='ms' ? 'Eksperimen' : 'Experiments') + ' · FIZIKIFY';
+  }
+  document.querySelector('.lang').onclick = e => { const b = e.target.closest('[data-lang]'); if (b){ lang = b.dataset.lang; FZ.setLang(lang); render(); } };
+  $('#formTabs').onclick = e => { const b = e.target.closest('[data-f]'); if (b){ form = +b.dataset.f; try { sessionStorage.setItem('fizikify-form', form); } catch(x){} render(); } };
+  FZ.setLang(lang); render();
+})();
+</script>
+</body>
+</html>
