@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linear Motion (Ticker Timer) · FIZIKIFY</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FIZIKIFY: linear motion with a ticker timer (KSSM Form 4 Chapter 2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/fizikify.css">
+<style>
+.rtabs{overflow-x:auto}.rtabs button{white-space:nowrap}.rtabs .note{white-space:nowrap}
+.ovl{position:absolute;right:10px;top:6px;display:flex;gap:8px;align-items:center;z-index:2;flex-wrap:wrap;justify-content:flex-end}
+.ovl .res{font-size:12.5px;font-weight:600;max-width:46ch;text-align:right}
+.pcol{display:flex;flex-direction:column;gap:6px}
+.pcol canvas{flex:1;min-height:0;width:100%;display:block}
+.sumbox{padding:8px 10px;font-size:13px;line-height:1.7;border-top:1px solid var(--line)}
+.sumbox b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html" aria-label="FIZIKIFY home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="3" rx="1.5" fill="var(--ink)"/><line x1="16" y1="7" x2="23" y2="24" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23.5" cy="25" r="4.5" fill="var(--accent)"/><path d="M8 24 a10 10 0 0 0 8 3" stroke="var(--muted)" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+      FIZIKIFY
+    </a>
+    <nav class="crumb" aria-label="Current experiment"><span class="chip">Form 4</span><span>Ch 2 · Force and Motion I</span><span aria-hidden="true">›</span><b>Linear Motion (Ticker Timer)</b></nav>
+    <div class="top-actions">
+      <button class="btn" id="btnCatalog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="txt">Experiments</span></button>
+      <button class="btn" id="btnSheet"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 1.5h6l3 3v10H4z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg><span class="txt">Lab sheet</span></button>
+      <button class="btn icon" id="btnSound" aria-pressed="false" aria-label="Sound effects" title="Sound effects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndWave" d="M11.5 5.5a3.5 3.5 0 0 1 0 5" opacity=".3"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="work">
+      <div class="bench-wrap" id="benchWrap">
+        <canvas id="bench" aria-label="Runway with a trolley, a ticker timer and a ticker tape. Click the trolley to release it."></canvas>
+        <div class="hud">
+          <button class="btn small primary" id="hudPlay">Pause</button>
+          <button class="btn small" id="hudStep" title="Step forward 20 ms (one tick)">Step</button>
+          <button class="btn small" id="hudReset" title="Return the trolley and clear the tape">Reset</button>
+          <span class="sep"></span>
+          <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed">
+            <button data-s="0.1">0.1×</button><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button>
+          </div>
+          <span class="clock mono" id="clock">t = 0.00 s</span>
+        </div>
+        <div class="watch" aria-live="polite">
+          <span class="label">Ticker timer · 50 Hz</span>
+          <span class="time mono" id="tickN">0 ticks</span>
+          <span class="sub mono" id="tickSub">1 tick = 0.02 s</span>
+          <button class="btn small primary" id="btnRelease">Release trolley</button>
+        </div>
+        <div class="hint" id="hint">Choose a set-up in the Inspector, then press Release trolley</div>
+      </div>
+
+      <div class="results">
+        <div class="rtabs" role="tablist">
+          <button role="tab" aria-selected="true" data-r="tape">Ticker tape</button>
+          <button role="tab" aria-selected="false" data-r="chart">Tape chart</button>
+          <button role="tab" aria-selected="false" data-r="data">Data &amp; v, a</button>
+          <button role="tab" aria-selected="false" data-r="gr">Graphs</button>
+          <span class="spacer"></span>
+          <span class="note" style="margin:0 6px 6px 0">Cut tape every</span>
+          <div class="seg" id="cutSeg" role="group" aria-label="Ticks per strip" style="margin-bottom:6px"><button data-n="1">1 tick</button><button data-n="5" aria-pressed="true">5 ticks</button><button data-n="10">10 ticks</button></div>
+        </div>
+        <div class="rbody">
+          <div class="rpane" id="rp-tape"><canvas id="tapeCv" style="width:100%;height:100%;display:block"></canvas></div>
+          <div class="rpane" id="rp-chart" hidden><canvas id="chartCv" style="width:100%;height:100%;display:block"></canvas>
+            <div class="ovl"><span class="res" id="patternRes"></span><button class="btn small" id="btnPattern">Analyse pattern</button></div></div>
+          <div class="rpane" id="rp-data" hidden style="padding:0;display:flex;flex-direction:column"><div class="tablebox" id="dataBox" style="flex:1;min-height:0;border:0;border-radius:0"></div><div class="sumbox" id="sumBox"></div></div>
+          <div class="rpane pcol" id="rp-gr" hidden><div class="seg" id="grSeg" style="align-self:flex-start"><button data-g="s">s–t</button><button data-g="v" aria-pressed="true">v–t</button><button data-g="a">a–t</button></div><canvas id="grCv"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="insp">Inspector</button>
+        <button role="tab" aria-selected="false" data-t="ctrl">Controls</button>
+        <button role="tab" aria-selected="false" data-t="shelf">Shelf</button>
+        <button role="tab" aria-selected="false" data-t="chal">Challenges</button>
+      </div>
+
+      <div class="tabpane" id="tp-insp">
+        <div class="sect">
+          <h3>Quick set-ups</h3>
+          <div class="chips" id="presets">
+            <button data-p="uniform">Uniform velocity</button><button data-p="slope">Uniform acceleration</button><button data-p="accuni">Accelerate, then uniform</button><button data-p="decel">Deceleration</button>
+          </div>
+        </div>
+        <div class="sect">
+          <h3>Trolley and runway</h3>
+          <div class="field"><label for="inM">Trolley mass</label><output id="outM" class="mono"></output><input type="range" id="inM" min="0.3" max="2" step="0.05"></div>
+          <div class="field"><label for="inU">Starting push, u</label><output id="outU" class="mono"></output><input type="range" id="inU" min="0" max="1.5" step="0.05"></div>
+          <div class="field"><label for="inMh">Hanging mass</label><output id="outMh" class="mono"></output><input type="range" id="inMh" min="0" max="200" step="5"></div>
+          <div class="field"><label for="inH">Hanger drop height</label><output id="outH" class="mono"></output><input type="range" id="inH" min="0.2" max="0.6" step="0.05"></div>
+          <div class="field"><label for="inTh">Runway slope</label><output id="outTh" class="mono"></output><input type="range" id="inTh" min="0" max="10" step="0.01"></div>
+          <button class="btn" id="btnComp">Compensate for friction</button>
+          <div class="field"><label>Runway surface</label><output id="outMu" class="mono"></output></div>
+          <div class="chips" id="surf"><button data-mu="0.05">Smooth</button><button data-mu="0.12">Normal</button><button data-mu="0.2">Rough</button></div>
+          <p class="note">Friction compensation: tilt the runway until a trolley given a gentle push moves with uniform velocity. The part of the weight along the slope then cancels friction.</p>
+        </div>
+        <div class="sect"><h3>Live telemetry</h3><div class="tele">
+          <div><span>Time t</span><b id="tT">–</b></div><div><span>Displacement s</span><b id="tS">–</b></div>
+          <div><span>Velocity v</span><b id="tV">–</b></div><div><span>Acceleration a</span><b id="tA">–</b></div>
+          <div><span>Dots on tape</span><b id="tN">–</b></div><div><span>Net force</span><b id="tF">–</b></div>
+        </div><p class="note" id="compMsg"></p></div>
+        <div class="sect">
+          <h3>Environment</h3>
+          <div class="field"><label for="inG">Gravity, g</label><output id="outG" class="mono"></output><input type="range" id="inG" min="1" max="25" step="0.01" value="9.81"></div>
+          <div class="chips" id="gPresets"><button data-g="9.81">Earth 9.81</button><button data-g="1.62">Moon 1.62</button><button data-g="3.71">Mars 3.71</button></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tp-ctrl" hidden>
+        <div class="sect"><h3>Simulation</h3>
+          <div class="actgrid"><button class="btn primary" id="cRelease">Release trolley</button><button class="btn" id="cPlay">Pause</button><button class="btn" id="cStep">Step one tick</button><button class="btn" id="cReset">Reset scene</button></div>
+          <p class="note">Changing any set-up value returns the trolley to the start and clears the tape.</p></div>
+        <div class="sect"><h3>Display</h3><div class="toggles" id="toggles"></div></div>
+        <div class="sect"><h3>Keyboard</h3><p class="note"><kbd>Enter</kbd> release · <kbd>Space</kbd> play or pause · <kbd>.</kbd> step one tick · <kbd>R</kbd> reset</p></div>
+      </div>
+
+      <div class="tabpane" id="tp-shelf" hidden>
+        <div class="sect"><h3>Slotted masses</h3>
+          <p class="note">Click to add to the hanger, or drag onto the bench.</p>
+          <div class="shelf" id="shelfA"></div></div>
+        <div class="sect"><h3>Trolley</h3>
+          <div class="shelf" id="shelfB"></div></div>
+      </div>
+
+      <div class="tabpane" id="tp-chal" hidden>
+        <p class="note">Start a challenge, set up the apparatus, release the trolley and let the tape finish. Each tape is measured with 5-tick strips.</p>
+        <div id="chList" class="sect"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mCatalog" hidden role="dialog" aria-modal="true" aria-labelledby="catTitle">
+  <div class="sheet"><header><h2 id="catTitle">Choose an experiment</h2><button class="btn" data-close>Close</button></header>
+    <p class="note">Physics KSSM, organised by chapter. Highlighted experiments are ready.</p><div class="forms" id="catForms"></div></div>
+</div>
+
+<div class="modal" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet narrow">
+    <header><h2 id="sheetTitle">Lab sheet: Linear Motion (Ticker Timer)</h2><button class="btn" data-close>Close</button></header>
+    <p><span class="chip">Form 4 · Chapter 2 Force and Motion I · Linear motion</span></p>
+    <h3>Background</h3>
+    <p>A ticker timer connected to a 50 Hz supply makes <b>50 dots every second</b>. The time between two successive dots is <b>1 tick = 1/50 = 0.02 s</b>. A tape pulled through the timer by a moving trolley records the motion: where the dots are close together the trolley is slow, and where they are far apart it is fast.</p>
+    <h3>Aim</h3><p>To study uniform velocity, uniform acceleration and deceleration using a ticker timer, and to find velocity and acceleration from the tape.</p>
+    <h3>Apparatus</h3><p>Ticker timer, ticker tape, trolley, runway, retort stand or raising block, pulley, hanger with slotted masses, metre rule.</p>
+    <h3>Procedure</h3>
+    <ol>
+      <li><b>Compensate for friction.</b> Press <b>Compensate for friction</b> (or tilt the runway yourself) so the trolley moves with uniform velocity after a gentle push.</li>
+      <li>Choose a quick set-up, or set the starting push, hanging mass and slope. Press <b>Release trolley</b>.</li>
+      <li>Look at the <b>Ticker tape</b> tab. Cut the tape into strips of 5 ticks. Each strip is 5 × 0.02 s = <b>0.10 s</b>.</li>
+      <li>Open <b>Tape chart</b>. Strips side by side form a chart whose lengths are proportional to velocity.</li>
+      <li>Open <b>Data &amp; v, a</b>. Velocity of each strip is v = s / t. Acceleration is a = (v − u) / t, using the first strip as u and the last as v.</li>
+    </ol>
+    <h3>What the tape shows</h3>
+    <ul>
+      <li><b>Uniform velocity:</b> dots equally spaced. All strips have the same length.</li>
+      <li><b>Uniform acceleration:</b> dot spacing grows by the same amount each time. Strip lengths increase by equal steps, so the chart tops lie on a straight sloping line.</li>
+      <li><b>Deceleration:</b> dot spacing shrinks. Strip lengths decrease.</li>
+      <li><b>Accelerate, then uniform velocity:</b> the chart rises, then stays level once the hanging mass has landed.</li>
+    </ul>
+    <h3>Precautions</h3>
+    <ul><li>Compensate for friction first, or the trolley slows down even with no force opposing it.</li><li>Choose a start point where the dots are clear. In a real lab, the first few crowded dots are discarded.</li><li>Use strips of equal numbers of ticks.</li></ul>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="../assets/fizikify-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const DEG = Math.PI/180, TAU = Math.PI*2;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const TICK = 0.02, STEP = 0.001, TAPE_MAX = 1.0, TRACK = 1.7;
+
+/* ---------- State ---------- */
+const S = {
+  g:9.81, M:0.60, mh:0.0, theta:0, mu:0.12, u0:0.6, hDrop:0.5,
+  playing:true, speed:1, phase:'ready', n:0, x:0, v:0, a:0, acc:0, dots:[], hist:[], cut:5,
+  show:{vec:true, grid:false, ruler:true, nums:false}, sound:false, flash:0,
+  activeCh:null, done:new Set(), gView:'v', pattern:false, lastEnd:'', hinted:false
+};
+try { JSON.parse(localStorage.getItem('fizikify-ticker-done')||'[]').forEach(x=>S.done.add(x)); } catch(e){}
+const saveDone = () => { try { localStorage.setItem('fizikify-ticker-done', JSON.stringify([...S.done])); } catch(e){} };
+
+/* ---------- Physics ----------
+   Driving force: string tension from the hanging mass (while it is still falling) + weight component along the runway.
+   Opposing force: kinetic friction μMg·cosθ. The runway is tilted so the ticker-timer end is raised. */
+function accel(x, v){
+  const th = S.theta*DEG, M = S.M, g = S.g;
+  const fr = S.mu*M*g*Math.cos(th), along = M*g*Math.sin(th);
+  const pulling = S.mh>0 && x < S.hDrop;
+  const drive = (pulling ? S.mh*g : 0) + along, mass = M + (pulling ? S.mh : 0);
+  if (v > 1e-9) return (drive - fr)/mass;
+  return drive > fr ? (drive - fr)/mass : 0;
+}
+function netForce(){ const th=S.theta*DEG, g=S.g; return (S.mh>0 && S.x<S.hDrop ? S.mh*g : 0) + S.M*g*Math.sin(th) - S.mu*S.M*g*Math.cos(th); }
+function stepOnce(){
+  const a = accel(S.x, S.v); S.a = a;
+  let v = S.v + a*STEP; if (v < 0) v = 0;
+  S.v = v; S.x += v*STEP; S.n++;
+  if (S.n % 20 === 0){ S.dots.push(S.x); S.hist.push([S.n*STEP, S.x, S.v, S.a]); S.flash = 1; if (S.n % 100 === 0) snd('tick'); }
+  if (S.x >= TAPE_MAX) return finish('The tape ran out.');
+  if (S.n > 20 && S.v === 0 && a === 0) return finish(S.x < 0.003 ? 'The trolley did not move: the pull is not enough to overcome friction.' : 'The trolley stopped.');
+  if (S.n > 9000) return finish('Time limit reached.');
+}
+function release(){
+  S.phase = 'run'; S.n = 0; S.x = 0; S.v = S.u0; S.a = 0; S.acc = 0; S.dots = [0]; S.hist = [[0,0,S.u0,0]]; S.flash = 1;
+  S.playing = true; setPlayLabels(); $('#hint').hidden = true; S.hinted = true; snd('click');
+}
+function finish(msg){
+  if (S.phase !== 'run') return; S.phase = 'done'; S.lastEnd = msg;
+  S.hist.push([S.n*STEP, S.x, S.v, S.a]);
+  toast(`Tape complete: ${S.dots.length} dots. ${msg}`); snd('gate');
+  renderData(); evalChallenge(true);
+}
+function resetRun(clear=true){ S.phase='ready'; S.n=0; S.x=0; S.v=0; S.a=0; S.acc=0; S.flash=0; if (clear){ S.dots=[]; S.hist=[]; } S.pattern=false; $('#patternRes').textContent=''; renderData(); refreshTele(); }
+
+/* ---------- Tape analysis ---------- */
+function strips(N){
+  const out = [], d = S.dots;
+  for (let j=0; (j+1)*N < d.length; j++){
+    const s = Math.round((d[(j+1)*N]-d[j*N])*1000)/10; // measured to 1 mm, in cm
+    const t = N*TICK; out.push({j, s, t, v:s/t, tm:(j+0.5)*t});
+  }
+  return out;
+}
+const NOISE = 2.5; // cm/s, from reading a ruler to 1 mm
+function classify(vs){
+  const n = vs.length; if (n < 3) return 'few';
+  const mean = vs.reduce((a,b)=>a+b,0)/n;
+  if (Math.max(...vs)-Math.min(...vs) <= 0.05*mean + NOISE) return 'uniform';
+  const d = vs.slice(1).map((x,i)=>x-vs[i]);
+  const up = d.filter(x=>x>NOISE).length, dn = d.filter(x=>x<-NOISE).length;
+  const tail = vs.slice(-3), tailFlat = Math.max(...tail)-Math.min(...tail) <= 0.05*tail[1] + NOISE;
+  if (up>=2 && dn===0 && tailFlat) return 'accuni';
+  const md = d.reduce((a,b)=>a+b,0)/d.length, even = Math.max(...d)-Math.min(...d) <= 0.6*Math.abs(md) + 2*NOISE;
+  if (up>=2 && dn===0) return even ? 'uacc' : 'acc';
+  if (dn>=2 && up===0) return even ? 'udec' : 'dec';
+  return 'mixed';
+}
+const KIND = { few:'Not enough strips yet (need at least 3).', uniform:'Uniform velocity: all strips are the same length.', uacc:'Uniform acceleration: strip lengths grow by equal steps.',
+  acc:'Speeding up, but not at a constant rate.', udec:'Uniform deceleration: strip lengths shrink by equal steps.', dec:'Slowing down, but not at a constant rate.',
+  accuni:'Accelerating, then moving with uniform velocity.', mixed:'Speed changes in a mixed way.' };
+function accelOf(st){ if (st.length<2) return null; const a=st[0], b=st[st.length-1]; return (b.v-a.v)/(b.tm-a.tm); } // cm/s²
+
+/* ---------- Canvas helpers ---------- */
+let TK = {};
+function readTokens(){
+  const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  ['--panel','--panel-2','--ink','--muted','--line','--accent','--accent-soft','--wall','--wall-2','--grid','--grid-strong','--wood-top','--wood-front','--steel','--steel-hi','--vel','--weight','--tension','--p1','--p2','--p3','--ok','--warn']
+    .forEach(n => TK[n.slice(2)] = v(n));
+  TK.fmono = v('--f-mono'); TK.fbody = v('--f-body');
+}
+function sizeCanvas(c, g){
+  const r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1, 2);
+  c.width = Math.max(1, Math.round(r.width*d)); c.height = Math.max(1, Math.round(r.height*d)); g.setTransform(d,0,0,d,0,0); return [r.width, r.height];
+}
+function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+function axes(c, W, H, pad, x0, x1, y0, y1, xs, ys, xl, yl, xd, yd){
+  c.strokeStyle = TK.line; c.fillStyle = TK.muted; c.lineWidth=1; c.font = `10px ${TK.fmono}`;
+  const X = v => pad.l + (v-x0)/(x1-x0)*(W-pad.l-pad.r), Y = v => H-pad.b - (v-y0)/(y1-y0)*(H-pad.t-pad.b);
+  c.textAlign='right'; c.textBaseline='middle';
+  for (let v=Math.ceil(y0/ys-1e-9)*ys; v<=y1+1e-9; v+=ys){ const y=Math.round(Y(v))+.5; c.beginPath(); c.moveTo(pad.l,y); c.lineTo(W-pad.r,y); c.stroke(); c.fillText(v.toFixed(yd), pad.l-5, y); }
+  c.textAlign='center'; c.textBaseline='top';
+  for (let v=Math.ceil(x0/xs-1e-9)*xs; v<=x1+1e-9; v+=xs){ const x=Math.round(X(v))+.5; c.beginPath(); c.moveTo(x,pad.t); c.lineTo(x,H-pad.b); c.stroke(); c.fillText(v.toFixed(xd), x, H-pad.b+4); }
+  c.fillStyle = TK.ink; c.font = `600 10.5px ${TK.fmono}`;
+  c.textAlign='right'; c.textBaseline='bottom'; c.fillText(xl, W-pad.r, H-pad.b-3);
+  c.textAlign='left'; c.textBaseline='top'; c.fillText(yl, pad.l+4, pad.t);
+  return [X, Y];
+}
+function empty(c, W, H, msg){ c.fillStyle = TK.muted; c.font = `13px ${TK.fbody}`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(msg, W/2, H/2); }
+
+/* ---------- Bench ---------- */
+const cv = $('#bench'), ctx = cv.getContext('2d'); let CW=0, CH=0; const LY = {};
+function layoutBench(){
+  [CW, CH] = sizeCanvas(cv, ctx);
+  LY.x0 = clamp(CW*0.09, 52, 96); LY.floorY = CH-26; LY.trackY = Math.round(CH*0.40);
+  LY.ppm = Math.max(60, Math.min((CW-LY.x0-76)/TRACK, (LY.floorY-LY.trackY-72)/0.62));
+  LY.px = LY.x0 + TRACK*LY.ppm;
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function tagText(txt, x, y, col, align='left'){
+  ctx.font=`600 11px ${TK.fmono}`; ctx.textBaseline='middle';
+  const w = ctx.measureText(txt).width + 10, bx = clamp(align==='right' ? x-w : align==='center' ? x-w/2 : x, 4, Math.max(4, CW-w-4));
+  ctx.fillStyle = TK.panel; ctx.globalAlpha=.9; roundRect(bx, y-9, w, 18, 5); ctx.fill(); ctx.globalAlpha=1;
+  ctx.fillStyle = col; ctx.textAlign='left'; ctx.fillText(txt, bx+5, y+0.5);
+}
+function arrow(x1,y1,x2,y2,col){
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<3) return;
+  const a=Math.atan2(dy,dx), hd=Math.min(9, len*0.45);
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2.4; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-hd*0.8*Math.cos(a), y2-hd*0.8*Math.sin(a)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-hd*Math.cos(a-0.42), y2-hd*Math.sin(a-0.42)); ctx.lineTo(x2-hd*Math.cos(a+0.42), y2-hd*Math.sin(a+0.42)); ctx.closePath(); ctx.fill();
+}
+/* a point in the tilted runway frame → screen */
+function toScreen(wx, wy){ const th=S.theta*DEG, dx=wx-LY.px, dy=wy-LY.trackY; return [LY.px + dx*Math.cos(th) - dy*Math.sin(th), LY.trackY + dx*Math.sin(th) + dy*Math.cos(th)]; }
+const trolleyLen = () => 0.16*LY.ppm;
+function drawBench(){
+  const g = ctx.createLinearGradient(0,0,0,CH); g.addColorStop(0, TK['wall-2']); g.addColorStop(1, TK.wall); ctx.fillStyle = g; ctx.fillRect(0,0,CW,CH);
+  if (S.show.grid){ const st = 0.1*LY.ppm; ctx.lineWidth=1; for (let i=0,x=LY.x0; x<=CW; i++, x=LY.x0+i*st){ ctx.strokeStyle=i%5===0?TK['grid-strong']:TK.grid; ctx.beginPath(); ctx.moveTo(Math.round(x)+.5,0); ctx.lineTo(Math.round(x)+.5,LY.floorY); ctx.stroke(); } }
+  const {x0, px, trackY, floorY, ppm} = LY, th = S.theta*DEG;
+  // floor
+  ctx.fillStyle = TK['wood-front']; ctx.fillRect(0, floorY, CW, CH-floorY); ctx.fillStyle = TK['wood-top']; ctx.fillRect(0, floorY, CW, 5);
+  // table with legs
+  const tTop = trackY+9; ctx.fillStyle = TK.steel; ctx.fillRect(x0-34, tTop+12, 7, floorY-tTop-12); ctx.fillRect(px-20, tTop+12, 7, floorY-tTop-12);
+  ctx.fillStyle = TK['wood-front']; ctx.fillRect(x0-52, tTop, px-x0+82, 12); ctx.fillStyle = TK['wood-top']; ctx.fillRect(x0-52, tTop, px-x0+82, 4);
+  // wedge under the raised ticker-timer end
+  if (th > 0.001){ const xL = x0-44, [cx, cy] = toScreen(xL, trackY+9); ctx.fillStyle = TK['wood-top']; ctx.beginPath(); ctx.moveTo(xL, tTop); ctx.lineTo(px, tTop); ctx.lineTo(cx, cy); ctx.lineTo(xL, tTop-1); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.18)'; ctx.fill(); }
+  // ----- tilted runway frame -----
+  ctx.save(); ctx.translate(px, trackY); ctx.rotate(th); ctx.translate(-px, -trackY);
+  ctx.fillStyle = TK['wood-top']; ctx.fillRect(x0-44, trackY, px-x0+58, 9); ctx.fillStyle = TK['wood-front']; ctx.fillRect(x0-44, trackY+6, px-x0+58, 3);
+  if (S.show.ruler){ ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.fillStyle='rgba(0,0,0,.65)'; ctx.lineWidth=1; ctx.font=`9px ${TK.fmono}`; ctx.textAlign='center'; ctx.textBaseline='top';
+    for (let cm=0; cm<=TRACK*100+0.1; cm+=5){ const x = x0 + cm/100*ppm, big = cm%10===0; ctx.beginPath(); ctx.moveTo(x, trackY+1); ctx.lineTo(x, trackY+(big?6:4)); ctx.stroke(); if (cm%20===0) ctx.fillText(cm, x, trackY+11); } }
+  // ticker timer
+  const phase = (S.n%20)/20, wob = S.phase==='run' ? Math.sin(phase*TAU)*2.4 : 0;
+  ctx.fillStyle = TK.steel; ctx.fillRect(x0-5, trackY-18, 10, 18); roundRect(x0-22, trackY-52, 44, 36, 5); ctx.fillStyle = '#3b4652'; ctx.fill(); ctx.strokeStyle = TK['steel-hi']; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = TK['steel-hi']; ctx.font = `600 9px ${TK.fmono}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('50 Hz', x0, trackY-40);
+  ctx.strokeStyle = TK.accent; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x0, trackY-22); ctx.lineTo(x0, trackY-15+wob); ctx.stroke();
+  // tape: unused part left of the timer, then the part pulled through
+  const wx = x0 + S.x*ppm, tY = trackY-19, tapeCol = '#efe3c4';
+  ctx.fillStyle = tapeCol; ctx.globalAlpha=.55; ctx.fillRect(x0-44, tY, 44, 7); ctx.globalAlpha=1;
+  if (S.phase!=='ready'){
+    ctx.fillStyle = tapeCol; ctx.fillRect(x0, tY, Math.max(0, wx-x0), 7); ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=1; ctx.strokeRect(x0+.5, tY+.5, Math.max(0, wx-x0), 6);
+    ctx.fillStyle = '#1b1e24';
+    S.dots.forEach((xk,k)=>{ const dx = x0 + (S.x-xk)*ppm; if (dx < x0-1) return; ctx.beginPath(); ctx.arc(dx, tY+3.5, 1.7, 0, TAU); ctx.fill();
+      if (S.show.nums && k%5===0 && ppm>150){ ctx.fillStyle=TK.muted; ctx.font=`8px ${TK.fmono}`; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(k, dx, tY-2); ctx.fillStyle='#1b1e24'; } });
+    if (S.flash>0.05){ ctx.strokeStyle = TK.accent; ctx.globalAlpha = S.flash; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x0, tY+3.5, 4+ (1-S.flash)*10, 0, TAU); ctx.stroke(); ctx.globalAlpha=1; }
+  }
+  // string to pulley
+  const L = trolleyLen(), fx = wx + L, hookY = trackY-21;
+  if (S.mh > 0){ ctx.strokeStyle = TK.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(fx, hookY);
+    if (S.x >= S.hDrop) ctx.quadraticCurveTo((fx+px)/2, hookY+Math.min(26, (px-fx)*0.2), px+2, hookY); else ctx.lineTo(px+2, hookY); ctx.stroke(); }
+  // trolley
+  const load = Math.max(0, S.M-0.5);
+  ctx.fillStyle = '#4a79c9'; roundRect(wx, trackY-34, L, 22, 4); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1; ctx.stroke();
+  if (load>0.02){ ctx.fillStyle='#6b7684'; roundRect(wx+L*0.12, trackY-34-Math.min(18, load*14+3), L*0.76, Math.min(18, load*14+3), 3); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle = '#e8eef9'; ctx.font = `600 10px ${TK.fmono}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(S.M.toFixed(2)+' kg', wx+L/2, trackY-23);
+  const spin = S.x*ppm/6;
+  for (const wxx of [wx+L*0.2, wx+L*0.8]){ ctx.fillStyle='#20242b'; ctx.beginPath(); ctx.arc(wxx, trackY-6, 6, 0, TAU); ctx.fill(); ctx.strokeStyle='#aab4be'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(wxx, trackY-6); ctx.lineTo(wxx+Math.cos(spin)*5, trackY-6+Math.sin(spin)*5); ctx.stroke(); }
+  // vectors
+  if (S.show.vec && S.phase!=='ready'){ const cx = wx+L/2;
+    if (S.v>0.01) arrow(cx, trackY-48, cx+clamp(S.v*70,0,170), trackY-48, TK.vel);
+    if (Math.abs(S.a)>0.02) arrow(cx, trackY-62, cx+clamp(S.a*70,-120,170), trackY-62, TK.accent); }
+  ctx.restore();
+  // labels in screen space
+  if (S.show.vec && S.phase!=='ready'){ const cx = wx+L/2;
+    if (S.v>0.01){ const [lx,ly] = toScreen(cx+clamp(S.v*70,0,170)+8, trackY-48); tagText(`v = ${S.v.toFixed(2)} m/s`, lx, ly, TK.vel); }
+    if (Math.abs(S.a)>0.02){ const [lx,ly] = toScreen(cx+clamp(S.a*70,-120,170)+8, trackY-62); tagText(`a = ${S.a.toFixed(2)} m/s²`, lx, ly, TK.accent); } }
+  // pulley and hanger
+  if (S.mh > 0){
+    const pcx = px+10, pcy = trackY-21;
+    ctx.fillStyle = TK.steel; ctx.fillRect(px+6, pcy, 4, tTop-pcy); ctx.fillStyle = TK['steel-hi']; ctx.beginPath(); ctx.arc(pcx, pcy, 9, 0, TAU); ctx.fill(); ctx.fillStyle = TK.steel; ctx.beginPath(); ctx.arc(pcx, pcy, 3, 0, TAU); ctx.fill();
+    const hh = 12 + Math.min(S.mh*1000/200,1)*34, drop = Math.min(S.x, S.hDrop), hy = floorY - hh - (S.hDrop-drop)*ppm, hx = pcx+9;
+    ctx.strokeStyle = TK.ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(hx, pcy); ctx.lineTo(hx, hy); ctx.stroke();
+    ctx.fillStyle = TK.accent; roundRect(hx-12, hy, 24, hh, 3); ctx.fill(); ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.35)'; for (let i=1;i<Math.round(hh/8);i++) ctx.fillRect(hx-12, hy+i*8, 24, 1);
+    tagText(`${(S.mh*1000).toFixed(0)} g`, hx+16, hy+hh/2, TK.accent);
+    ctx.strokeStyle = TK.muted; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(hx-26, floorY-S.hDrop*ppm); ctx.lineTo(hx+26, floorY-S.hDrop*ppm); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = TK.muted; ctx.font=`9px ${TK.fmono}`; ctx.textAlign='right'; ctx.textBaseline='bottom'; ctx.fillText(`drop ${(S.hDrop*100).toFixed(0)} cm`, hx-30, floorY-S.hDrop*ppm+4);
+  }
+  if (S.theta>0.05){ const [ax, ay] = toScreen(x0+28, trackY+28); tagText(`slope ${S.theta.toFixed(1)}°`, ax, ay, TK.muted); }
+  S.flash *= 0.86;
+}
+
+/* ---------- Results: ticker tape ---------- */
+const tc = $('#tapeCv'), tctx = tc.getContext('2d'); let TW=0, TH=0;
+function drawTape(){
+  if ($('#rp-tape').hidden) return; const c = tctx; c.clearRect(0,0,TW,TH);
+  const d = S.dots, N = S.cut;
+  if (d.length < 2){ empty(c, TW, TH, S.phase==='ready' ? 'Press Release trolley to record a tape' : 'Recording…'); return; }
+  const pad = 22, maxLen = Math.max(0.3, d[d.length-1])*1.03, sx = x => pad + x/maxLen*(TW-2*pad);
+  const bandY = 40, bandH = 52;
+  c.fillStyle = '#efe3c4'; c.fillRect(pad-12, bandY, TW-2*pad+24, bandH); c.strokeStyle='rgba(0,0,0,.3)'; c.lineWidth=1; c.strokeRect(pad-12+.5, bandY+.5, TW-2*pad+24, bandH);
+  // strips: cut lines and labels
+  const st = strips(N);
+  c.setLineDash([4,3]); c.strokeStyle = TK.weight; c.lineWidth = 1.6;
+  for (let j=0; j*N < d.length; j++){ const x = sx(d[j*N]); c.beginPath(); c.moveTo(x, bandY-6); c.lineTo(x, bandY+bandH+6); c.stroke(); }
+  c.setLineDash([]);
+  c.fillStyle = '#1b1e24'; d.forEach(xk => { c.beginPath(); c.arc(sx(xk), bandY+bandH/2, TW>600?2.2:1.8, 0, TAU); c.fill(); });
+  c.font = `600 10px ${TK.fmono}`; c.textAlign='center'; c.textBaseline='bottom';
+  st.forEach(s => { const xa = sx(S.dots[s.j*N]), xb = sx(S.dots[(s.j+1)*N]); if (xb-xa > 34){ c.fillStyle = TK.ink; c.fillText(s.s.toFixed(1), (xa+xb)/2, bandY-8); } });
+  c.fillStyle = TK.muted; c.font = `10px ${TK.fmono}`; c.textBaseline='top';
+  c.textAlign='left'; c.fillText('first dot', pad-12, bandY+bandH+10); c.textAlign='right'; c.fillText(`${d.length} dots · ${(d.length-1)*TICK>0?((d.length-1)*TICK).toFixed(2):'0'} s`, TW-pad+12, bandY+bandH+10);
+  // cm ruler under the tape
+  const ry = bandY+bandH+30; c.strokeStyle = TK.muted; c.fillStyle = TK.muted; c.lineWidth=1; c.textAlign='center'; c.textBaseline='top'; c.beginPath(); c.moveTo(pad, ry); c.lineTo(sx(maxLen/1.03*1.03), ry); c.stroke();
+  const stepCm = maxLen*100 > 60 ? 10 : 5;
+  for (let cm=0; cm<=maxLen*100; cm++){ const x = sx(cm/100), big = cm%stepCm===0; if (!big && (TW-2*pad)/(maxLen*100) < 6) continue; c.beginPath(); c.moveTo(x, ry); c.lineTo(x, ry+(big?7:4)); c.stroke(); if (big) c.fillText(cm, x, ry+9); }
+  c.textAlign='right'; c.fillText('cm', TW-6, ry+9);
+  c.fillStyle = TK.ink; c.font = `12px ${TK.fbody}`; c.textAlign='left'; c.textBaseline='top';
+  c.fillText(`Red dashed lines cut the tape every ${N} tick${N>1?'s':''} (${(N*TICK).toFixed(2)} s). Strip lengths are in cm.`, pad-12, 8);
+}
+
+/* ---------- Results: tape chart ---------- */
+const cc = $('#chartCv'), cctx = cc.getContext('2d'); let CWc=0, CHc=0;
+function drawChart(){
+  if ($('#rp-chart').hidden) return; const c = cctx; c.clearRect(0,0,CWc,CHc);
+  const N = S.cut, st = strips(N);
+  if (st.length < 1){ empty(c, CWc, CHc, 'The chart appears once the tape has at least one full strip'); return; }
+  const tmax = st.length*N*TICK, smax = Math.max(...st.map(s=>s.s));
+  const ymax = Math.max(5, Math.ceil(smax*1.15/ (niceStep(smax*1.15,4)))*niceStep(smax*1.15,4));
+  const [X, Y] = axes(c, CWc, CHc, {l:42, r:14, t:46, b:22}, 0, Math.max(tmax,0.1), 0, ymax, niceStep(tmax,6), niceStep(ymax,4), 't / s', 'strip length s / cm', 2, 0);
+  st.forEach((s,i) => { const xa = X(i*N*TICK), xb = X((i+1)*N*TICK); c.fillStyle = '#efe3c4'; c.fillRect(xa+1, Y(s.s), xb-xa-2, Y(0)-Y(s.s)); c.strokeStyle='rgba(0,0,0,.4)'; c.lineWidth=1; c.strokeRect(xa+1.5, Y(s.s)+.5, xb-xa-3, Y(0)-Y(s.s)-1);
+    if (xb-xa > 26){ c.fillStyle = TK.ink; c.font = `600 10px ${TK.fmono}`; c.textAlign='center'; c.textBaseline='bottom'; c.fillText(s.s.toFixed(1), (xa+xb)/2, Y(s.s)-2); } });
+  if (st.length >= 3){ c.strokeStyle = TK.accent; c.lineWidth = 2; c.setLineDash([6,4]); c.beginPath(); st.forEach((s,i)=>{ const x=X(s.tm), y=Y(s.s); i? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke(); c.setLineDash([]); }
+}
+
+/* ---------- Results: data table ---------- */
+function renderData(){
+  const N = S.cut, st = strips(N), box = $('#dataBox'), sum = $('#sumBox');
+  if (!st.length){ box.innerHTML = `<div class="empty"><b>No tape yet.</b><br>Release the trolley. The table lists each strip's length s, its time t = ${N} × 0.02 s, and its velocity v = s/t.</div>`; sum.innerHTML=''; return; }
+  let h = `<table><thead><tr><th>Strip</th><th>s / cm</th><th>t / s</th><th>v = s/t (cm/s)</th><th>Δv / (cm/s)</th></tr></thead><tbody>`;
+  st.forEach((s,i)=>{ h += `<tr><td class="mono">${i+1}</td><td class="mono">${s.s.toFixed(1)}</td><td class="mono">${s.t.toFixed(2)}</td><td class="mono">${s.v.toFixed(1)}</td><td class="mono">${i? (s.v-st[i-1].v).toFixed(1) : '–'}</td></tr>`; });
+  box.innerHTML = h + '</tbody></table>';
+  if (st.length >= 2){ const a = accelOf(st), f = st[0], l = st[st.length-1], T = l.tm - f.tm;
+    sum.innerHTML = `u = <b>${f.v.toFixed(1)}</b> cm/s · v = <b>${l.v.toFixed(1)}</b> cm/s · t between mid-points = <b>${T.toFixed(2)}</b> s<br>a = (v − u) / t = <b>${a.toFixed(1)} cm/s²</b> = <b>${(a/100).toFixed(2)} m/s²</b>`;
+  } else sum.innerHTML = 'Need at least 2 strips to find the acceleration.';
+}
+
+/* ---------- Results: graphs ---------- */
+const gc = $('#grCv'), gctx = gc.getContext('2d'); let GW=0, GH=0;
+function drawGraphs(){
+  if ($('#rp-gr').hidden) return; const c = gctx; c.clearRect(0,0,GW,GH);
+  const h = S.hist, N = S.cut, st = strips(N);
+  if (h.length < 2){ empty(c, GW, GH, 'Release the trolley to plot a graph'); return; }
+  const tmax = Math.max(0.5, h[h.length-1][0]);
+  const pad = {l:48, r:14, t:10, b:22};
+  if (S.gView==='s'){
+    const ymax = Math.max(10, h[h.length-1][1]*100*1.1), [X,Y] = axes(c, GW, GH, pad, 0, tmax, 0, ymax, niceStep(tmax,6), niceStep(ymax,4), 't / s', 's / cm', 2, 0);
+    c.fillStyle = TK.ink; S.dots.forEach((xk,k)=>{ c.beginPath(); c.arc(X(k*TICK), Y(xk*100), 2.2, 0, TAU); c.fill(); });
+  } else if (S.gView==='v'){
+    const vm = Math.max(20, ...h.map(p=>p[2]*100), ...st.map(s=>s.v))*1.15, [X,Y] = axes(c, GW, GH, pad, 0, tmax, 0, vm, niceStep(tmax,6), niceStep(vm,4), 't / s', 'v / (cm/s)', 2, 0);
+    c.strokeStyle = TK.muted; c.globalAlpha=.55; c.lineWidth = 1.6; c.beginPath(); h.forEach((p,i)=>{ const x=X(p[0]), y=Y(p[2]*100); i? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke(); c.globalAlpha=1;
+    c.fillStyle = TK.accent; st.forEach(s=>{ c.beginPath(); c.arc(X(s.tm), Y(s.v), 4, 0, TAU); c.fill(); });
+    c.fillStyle = TK.muted; c.font = `10.5px ${TK.fbody}`; c.textAlign='right'; c.textBaseline='top'; c.fillText(`● measured from ${N}-tick strips   — true velocity`, GW-pad.r, pad.t+2);
+  } else {
+    const am = Math.max(30, ...h.map(p=>Math.abs(p[3]*100)))*1.2, [X,Y] = axes(c, GW, GH, pad, 0, tmax, -am, am, niceStep(tmax,6), niceStep(2*am,4), 't / s', 'a / (cm/s²)', 2, 0);
+    c.strokeStyle = TK.muted; c.globalAlpha=.55; c.lineWidth = 1.6; c.beginPath(); h.forEach((p,i)=>{ const x=X(p[0]), y=Y(p[3]*100); i? c.lineTo(x,y) : c.moveTo(x,y); }); c.stroke(); c.globalAlpha=1;
+    c.fillStyle = TK.accent; for (let i=1;i<st.length;i++){ const a = (st[i].v-st[i-1].v)/(N*TICK); c.beginPath(); c.arc(X((st[i].tm+st[i-1].tm)/2), Y(a), 4, 0, TAU); c.fill(); }
+    c.fillStyle = TK.muted; c.font = `10.5px ${TK.fbody}`; c.textAlign='right'; c.textBaseline='top'; c.fillText(`● from neighbouring strips   — true acceleration`, GW-pad.r, pad.t+2);
+  }
+}
+function resizeResults(){
+  if (!$('#rp-tape').hidden){ [TW,TH] = sizeCanvas(tc, tctx); }
+  if (!$('#rp-chart').hidden){ [CWc,CHc] = sizeCanvas(cc, cctx); }
+  if (!$('#rp-gr').hidden){ [GW,GH] = sizeCanvas(gc, gctx); }
+}
+function drawResults(){ drawTape(); drawChart(); drawGraphs(); }
+
+/* ---------- Pattern analysis ---------- */
+$('#btnPattern').onclick = () => {
+  const st = strips(S.cut), k = classify(st.map(s=>s.v)); S.pattern = true;
+  $('#patternRes').textContent = KIND[k] + (st.length>=2 && k!=='few' ? ` a ≈ ${(accelOf(st)/100).toFixed(2)} m/s²` : '');
+};
+
+/* ---------- Inspector ---------- */
+function syncInspector(){
+  $('#inM').value = S.M; $('#outM').textContent = S.M.toFixed(2)+' kg';
+  $('#inU').value = S.u0; $('#outU').textContent = S.u0.toFixed(2)+' m/s';
+  $('#inMh').value = S.mh*1000; $('#outMh').textContent = (S.mh*1000).toFixed(0)+' g';
+  $('#inH').value = S.hDrop; $('#outH').textContent = (S.hDrop*100).toFixed(0)+' cm';
+  $('#inTh').value = S.theta; $('#outTh').textContent = S.theta.toFixed(2)+'°';
+  $('#outMu').textContent = 'μ = '+S.mu.toFixed(2);
+  $('#inG').value = S.g; $('#outG').textContent = S.g.toFixed(2)+' m/s²';
+  document.querySelectorAll('#surf button').forEach(b=>b.setAttribute('aria-pressed', Math.abs(+b.dataset.mu-S.mu)<0.001));
+  document.querySelectorAll('#gPresets button').forEach(b=>b.setAttribute('aria-pressed', Math.abs(+b.dataset.g-S.g)<0.005));
+  $('#inH').disabled = S.mh===0;
+}
+function changed(){ syncInspector(); resetRun(true); }
+const bind = (id, fn) => $(id).oninput = e => { fn(+e.target.value); changed(); };
+bind('#inM', v=>S.M=v); bind('#inU', v=>S.u0=v); bind('#inMh', v=>S.mh=v/1000); bind('#inH', v=>S.hDrop=v); bind('#inTh', v=>S.theta=v); bind('#inG', v=>S.g=v);
+$('#btnComp').onclick = () => { S.theta = Math.round(Math.atan(S.mu)/DEG*100)/100; changed(); toast(`Runway tilted to ${S.theta.toFixed(2)}°: the slope component of the weight now cancels friction.`); };
+$('#surf').onclick = e => { const b = e.target.closest('[data-mu]'); if (b){ S.mu = +b.dataset.mu; changed(); snd('click'); } };
+$('#gPresets').onclick = e => { const b = e.target.closest('[data-g]'); if (b){ S.g = +b.dataset.g; changed(); snd('click'); } };
+const PRE = {
+  uniform:{mu:.12, theta:Math.round(Math.atan(.12)/DEG*100)/100, mh:0, u0:.6, M:.6, hDrop:.5},
+  slope:{mu:.05, theta:6, mh:0, u0:0, M:.6, hDrop:.5},
+  accuni:{mu:.12, theta:Math.round(Math.atan(.12)/DEG*100)/100, mh:.05, u0:0, M:.6, hDrop:.5},
+  decel:{mu:.12, theta:0, mh:0, u0:1.5, M:.6, hDrop:.5}
+};
+$('#presets').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; Object.assign(S, PRE[b.dataset.p]); changed(); snd('click'); toast('Set-up ready. Press Release trolley.'); };
+function refreshTele(){
+  const T = (id, t) => { const el = $(id); if (el) el.textContent = t; };
+  T('#tT', S.phase==='ready' ? '0.00 s' : (S.n*STEP).toFixed(2)+' s'); T('#tS', (S.x*100).toFixed(1)+' cm'); T('#tV', S.v.toFixed(3)+' m/s'); T('#tA', S.a.toFixed(3)+' m/s²');
+  T('#tN', S.dots.length ? String(S.dots.length) : '0'); T('#tF', netForce().toFixed(3)+' N');
+  const tn = Math.tan(S.theta*DEG), d = tn - S.mu;
+  $('#compMsg').textContent = Math.abs(d) < 0.004 ? 'Friction is compensated: with no pull, the trolley keeps a uniform velocity.' : d < 0 ? `Friction is not fully compensated. With no pull, the trolley slows down (a = ${(-(-d)*S.g*Math.cos(S.theta*DEG)).toFixed(2)} m/s²).` : `The slope is more than needed. With no pull, the trolley speeds up by itself (a = ${(d*S.g*Math.cos(S.theta*DEG)).toFixed(2)} m/s²).`;
+  $('#tickN').textContent = `${S.dots.length} ticks`; $('#tickSub').textContent = S.phase==='run' ? `t = ${(S.n*STEP).toFixed(2)} s` : '1 tick = 0.02 s'; $('#clock').textContent = `t = ${(S.n*STEP).toFixed(2)} s`;
+  $('#btnRelease').textContent = S.phase==='run' ? 'Restart' : S.phase==='done' ? 'Release again' : 'Release trolley';
+}
+
+/* ---------- Controls, shelf, challenges ---------- */
+function setPlayLabels(){ const t = S.playing ? 'Pause' : 'Play'; $('#hudPlay').textContent = t; $('#cPlay').textContent = t; }
+function doStep(){ if (S.phase!=='run') return; S.playing = false; setPlayLabels(); for (let i=0;i<20 && S.phase==='run';i++) stepOnce(); }
+function doRelease(){ release(); }
+$('#hudPlay').onclick = $('#cPlay').onclick = () => { S.playing = !S.playing; setPlayLabels(); };
+$('#hudStep').onclick = $('#cStep').onclick = doStep;
+$('#hudReset').onclick = $('#cReset').onclick = () => { resetRun(true); snd('click'); };
+$('#btnRelease').onclick = $('#cRelease').onclick = doRelease;
+$('#speedSeg').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; $('#speedSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); };
+$('#cutSeg').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; S.cut = +b.dataset.n; $('#cutSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); S.pattern=false; $('#patternRes').textContent=''; renderData(); };
+$('#grSeg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; S.gView = b.dataset.g; $('#grSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b)); };
+const TOGS = [['vec','Velocity and acceleration arrows','--vel'],['ruler','Runway ruler',null],['nums','Dot numbers on the tape',null],['grid','Grid (10 cm)',null]];
+$('#toggles').innerHTML = TOGS.map(([k,l,c])=>`<div class="tog"><span class="lbl">${c?`<span class="key" style="background:var(${c})"></span>`:''}<label for="tg-${k}">${l}</label></span><span class="switch"><input type="checkbox" id="tg-${k}" data-k="${k}" ${S.show[k]?'checked':''}><span></span></span></div>`).join('')
+  + `<div class="tog"><span class="lbl"><label for="tg-sound">Sound effects</label></span><span class="switch"><input type="checkbox" id="tg-sound"><span></span></span></div>`;
+$('#toggles').onchange = e => { const k = e.target.dataset.k; if (k) S.show[k] = e.target.checked; else if (e.target.id==='tg-sound') setSound(e.target.checked); };
+
+/* shelf: click or drag */
+const ITEMS = {
+  m10:{name:'+10 g slotted mass', sub:'adds to the hanger', fn(){ S.mh = Math.min(0.2, Math.round((S.mh+0.01)*1000)/1000); }},
+  m50:{name:'+50 g slotted mass', sub:'adds to the hanger', fn(){ S.mh = Math.min(0.2, Math.round((S.mh+0.05)*1000)/1000); }},
+  mz:{name:'Remove hanger masses', sub:'back to 0 g', fn(){ S.mh = 0; }},
+  l100:{name:'+100 g trolley load', sub:'adds to the trolley', fn(){ S.M = Math.min(2, Math.round((S.M+0.1)*100)/100); }},
+  l0:{name:'Remove trolley load', sub:'back to 0.50 kg', fn(){ S.M = 0.5; }}
+};
+const sh = (k, svg) => `<button class="item" data-k="${k}"><span class="ico">${svg}</span><b>${ITEMS[k].name}</b><small>${ITEMS[k].sub}</small></button>`;
+const mass = c => `<svg width="30" height="30" viewBox="0 0 30 30"><rect x="6" y="9" width="18" height="14" rx="2" fill="${c}"/><rect x="13" y="3" width="4" height="6" fill="var(--steel)"/></svg>`;
+$('#shelfA').innerHTML = sh('m10', mass('var(--accent)')) + sh('m50', mass('var(--accent)')) + sh('mz', mass('var(--line)'));
+$('#shelfB').innerHTML = sh('l100', `<svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="16" width="22" height="8" rx="2" fill="#4a79c9"/><rect x="8" y="8" width="14" height="8" rx="2" fill="#6b7684"/></svg>`) + sh('l0', `<svg width="30" height="30" viewBox="0 0 30 30"><rect x="4" y="16" width="22" height="8" rx="2" fill="#4a79c9"/></svg>`);
+let drag = null;
+['shelfA','shelfB'].forEach(id => { const el = $('#'+id);
+  el.addEventListener('pointerdown', e => { const it = e.target.closest('.item'); if (!it) return; drag = {it, x0:e.clientX, y0:e.clientY, moved:false, ghost:null}; it.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { const D = drag; if (!D) return;
+    if (!D.moved && Math.hypot(e.clientX-D.x0, e.clientY-D.y0) > 6){ D.moved = true; D.ghost = document.createElement('div'); D.ghost.className='ghost'; D.ghost.textContent = ITEMS[D.it.dataset.k].name; document.body.appendChild(D.ghost); }
+    if (D.ghost){ D.ghost.style.left = e.clientX+'px'; D.ghost.style.top = e.clientY+'px'; } });
+  el.addEventListener('pointerup', e => { const D = drag; drag = null; if (!D) return; if (D.ghost) D.ghost.remove();
+    if (D.moved){ const r = cv.getBoundingClientRect(); if (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return; }
+    ITEMS[D.it.dataset.k].fn(); changed(); snd('click'); });
+  el.addEventListener('pointercancel', () => { if (drag && drag.ghost) drag.ghost.remove(); drag = null; }); });
+cv.addEventListener('pointerdown', e => { if (S.phase !== 'ready') return; const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+  const [sx0, sy0] = toScreen(LY.x0 + S.x*LY.ppm, LY.trackY-34), [sx1, sy1] = toScreen(LY.x0 + S.x*LY.ppm + trolleyLen(), LY.trackY-8);
+  if (x >= Math.min(sx0,sx1)-6 && x <= Math.max(sx0,sx1)+6 && y >= Math.min(sy0,sy1)-6 && y <= Math.max(sy0,sy1)+6) doRelease(); });
+
+/* challenges: evaluated on the finished tape using 5-tick strips */
+const CHALS = [
+  { id:'uniform', tag:'Uniform velocity', title:'Make a level tape', goal:'Produce a tape with at least 6 strips (5 ticks each) whose lengths are all equal, within ±5%.',
+    hint:'Compensate for friction first, then give the trolley a push and no hanging mass.',
+    test(st, k){ return [k==='uniform' && st.length>=6, `${st.length} strips · ${KIND[k]}`]; } },
+  { id:'acc50', tag:'Acceleration', title:'Accelerate at 0.50 m/s²', goal:'Make a tape showing uniform acceleration of 0.50 m/s² ± 0.05, worked out from the first and last strips.',
+    hint:'Tilt the runway more than the friction compensation needs, or use a smooth surface. a = g(sin θ − μ cos θ) with no hanging mass.',
+    test(st, k){ const a = accelOf(st); const ok = k==='uacc' && st.length>=6 && a!=null && Math.abs(a/100-0.5)<=0.05; return [ok, `${st.length} strips · ${KIND[k]} ${a!=null?`a ≈ ${(a/100).toFixed(2)} m/s²`:''} (target 0.50)`]; } },
+  { id:'decel', tag:'Deceleration', title:'Slow to a crawl', goal:'Make a tape of at least 6 strips where the trolley slows down, and the last strip is at most half as long as the first.',
+    hint:'Do not compensate for friction. Give the trolley a fast push with no hanging mass.',
+    test(st, k){ const ok = (k==='udec'||k==='dec') && st.length>=6 && st[st.length-1].s <= 0.5*st[0].s; return [ok, `${st.length} strips · ${KIND[k]} ${st.length?`first ${st[0].s.toFixed(1)} cm, last ${st[st.length-1].s.toFixed(1)} cm`:''}`]; } },
+  { id:'accuni', tag:'Combined motion', title:'Speed up, then cruise', goal:'Make a tape of at least 10 strips that first speeds up, then stays level, finishing at least twice as fast as the first strip.',
+    hint:'Compensate for friction, add a hanging mass, and release from rest. After the hanger lands, the trolley keeps its speed.',
+    test(st, k){ const ok = k==='accuni' && st.length>=10 && st[st.length-1].v >= 2*st[0].v; return [ok, `${st.length} strips · ${KIND[k]}`]; } },
+  { id:'target', tag:'Target speed', title:'Cruise at 0.80 m/s', goal:'Make the last 4 strips equal in length (within ±5%), with a velocity of 0.80 m/s ± 0.04, on a tape of at least 8 strips.',
+    hint:'v = s / t. A 5-tick strip is 0.10 s long, so 0.80 m/s means strips about 8.0 cm long.',
+    test(st){ if (st.length<8) return [false, `${st.length} strips (need at least 8)`]; const t = st.slice(-4), m = t.reduce((a,s)=>a+s.v,0)/4; const flat = Math.max(...t.map(s=>s.v))-Math.min(...t.map(s=>s.v)) <= 0.05*m + NOISE;
+      return [flat && Math.abs(m/100-0.8)<=0.04, `Last 4 strips: ${flat?'level':'not level'}, mean ${(m/100).toFixed(2)} m/s (target 0.80)`]; } }
+];
+function evalChallenge(atEnd){
+  const c = CHALS.find(c=>c.id===S.activeCh); if (!c) return;
+  const el = $('#chs');
+  if (S.phase !== 'done'){ if (el){ el.textContent = S.phase==='run' ? 'Recording the tape…' : 'Set up the apparatus, then press Release trolley.'; el.classList.remove('good'); } return; }
+  const st = strips(5), k = classify(st.map(s=>s.v)), [ok, msg] = c.test(st, k);
+  if (el){ el.textContent = msg; el.classList.toggle('good', ok); }
+  if (ok && atEnd){ S.done.add(c.id); saveDone(); snd('win'); toast(`Challenge complete: ${c.title}. ${msg}`, true); S.activeCh = null; renderChallenges(); }
+}
+function renderChallenges(){
+  $('#chList').innerHTML = CHALS.map(c => { const act = S.activeCh===c.id, done = S.done.has(c.id);
+    return `<div class="ch${act?' active':''}"><div class="row"><span class="badge">${c.tag}</span>${done?'<span class="badge done">Completed</span>':''}</div>
+      <div class="row"><h4>${c.title}</h4><button class="btn small${act?'':' primary'}" data-ch="${c.id}">${act?'Stop':'Start'}</button></div>
+      <p>${c.goal}</p>${act?`<div class="status" id="chs">Set up the apparatus, then press Release trolley.</div>`:''}<details><summary>Hint</summary><p>${c.hint}</p></details></div>`; }).join('');
+}
+$('#chList').onclick = e => { const b = e.target.closest('[data-ch]'); if (!b) return; const id = b.dataset.ch;
+  if (S.activeCh===id) S.activeCh = null; else { S.activeCh = id; toast(`Challenge started: ${CHALS.find(c=>c.id===id).title}`); } renderChallenges(); evalChallenge(false); };
+
+/* ---------- Sound, toasts, tabs, modals ---------- */
+let AC = null;
+function setSound(on){ S.sound = on; if (on && !AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ S.sound=false; } }
+  if (AC && AC.state==='suspended') AC.resume(); $('#btnSound').setAttribute('aria-pressed', S.sound); $('#tg-sound').checked = S.sound; $('#sndWave').setAttribute('opacity', S.sound?1:.3); if (S.sound) snd('click'); }
+function tone(f, d, type='sine', vol=0.08, when=0){ const t = AC.currentTime+when, o = AC.createOscillator(), g = AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+0.02); }
+function snd(k){ if (!S.sound || !AC) return; if (k==='click') tone(620,0.05,'triangle',0.06); else if (k==='tick') tone(1800,0.03,'square',0.025); else if (k==='gate') tone(900,0.08,'sine',0.05); else if (k==='win'){ tone(660,0.18,'sine',0.08); tone(880,0.18,'sine',0.08,0.12); tone(1320,0.3,'sine',0.07,0.24); } }
+$('#btnSound').onclick = () => setSound(!S.sound);
+function toast(msg, win){ const t = document.createElement('div'); t.className = 'toast'+(win?' win':''); t.textContent = msg; $('#toasts').appendChild(t); setTimeout(()=>t.remove(), win?6500:4200); while ($('#toasts').children.length>3) $('#toasts').firstChild.remove(); }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; document.querySelectorAll('.tabs [data-t]').forEach(x=>{ const on = x===b; x.setAttribute('aria-selected', on); $('#tp-'+x.dataset.t).hidden = !on; }); };
+document.querySelector('.rtabs').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; document.querySelectorAll('.rtabs [data-r]').forEach(x=>{ const on = x===b; x.setAttribute('aria-selected', on); $('#rp-'+x.dataset.r).hidden = !on; }); resizeResults(); };
+FZ.renderCatalog($('#catForms'), '../', 'ticker-timer');
+const openModal = m => { m.hidden = false; m.querySelector('[data-close]').focus(); }, closeModal = m => { m.hidden = true; };
+$('#btnCatalog').onclick = () => openModal($('#mCatalog')); $('#btnSheet').onclick = () => openModal($('#mSheet'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target===m || e.target.closest('[data-close]')) closeModal(m); }));
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') document.querySelectorAll('.modal').forEach(closeModal);
+  if (e.target.closest('input,select,textarea')) return; if (e.target.closest('button') && (e.key===' '||e.key==='Enter')) return;
+  if (e.key==='Enter'){ e.preventDefault(); doRelease(); } else if (e.key===' '){ e.preventDefault(); S.playing = !S.playing; setPlayLabels(); }
+  else if (e.key==='.') doStep(); else if (e.key==='r'||e.key==='R') resetRun(true);
+});
+
+/* ---------- Loop ---------- */
+new ResizeObserver(() => { layoutBench(); }).observe($('#benchWrap'));
+new ResizeObserver(resizeResults).observe(document.querySelector('.rbody'));
+const onTheme = () => readTokens();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+let last = performance.now(), ui = 0, lastDots = -1;
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (S.phase==='run' && S.playing && !document.hidden){ S.acc += dt*S.speed; let guard = 0; while (S.acc >= STEP && S.phase==='run' && guard++ < 400){ stepOnce(); S.acc -= STEP; } }
+  drawBench(); drawResults();
+  if (S.dots.length !== lastDots){ lastDots = S.dots.length; if (S.phase==='run' && S.dots.length % 5 === 0) renderData(); }
+  ui += dt; if (ui > 0.1){ ui = 0; refreshTele(); }
+  requestAnimationFrame(frame);
+}
+readTokens(); layoutBench(); syncInspector(); renderChallenges(); renderData(); resizeResults(); refreshTele();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

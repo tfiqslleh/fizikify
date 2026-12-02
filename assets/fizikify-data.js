@@ -22,7 +22,7 @@ FZ.CAT = [
       X('Simple Pendulum','Bandul Ringkas','simple-pendulum','Length vs period. Find g from a T²–l graph.','Panjang melawan tempoh. Tentukan g daripada graf T² melawan l.'),
       X('Physical quantities & units','Kuantiti fizik dan unit'), X('Scientific investigation','Penyiasatan saintifik')]},
     { n:2, en:'Force and Motion I', ms:'Daya dan Gerakan I', ex:[
-      X('Linear motion (ticker timer)','Gerakan linear (jangka masa detik)'), X('Graphs of linear motion','Graf gerakan linear'), X('Free fall','Gerakan jatuh bebas'),
+      X('Linear motion (ticker timer)','Gerakan linear (jangka masa detik)','ticker-timer','Dots on a 50 Hz tape, tape charts, velocity and acceleration.','Titik pada pita detik 50 Hz, carta pita, halaju dan pecutan.'), X('Graphs of linear motion','Graf gerakan linear'), X('Free fall','Gerakan jatuh bebas'),
       X('Inertia','Inersia'), X('Momentum & collisions','Momentum dan perlanggaran'), X('Force, F = ma','Daya, F = ma'), X('Impulse & impulsive force','Impuls dan daya impuls'), X('Weight','Berat')]},
     { n:3, en:'Gravitation', ms:'Kegravitian', ex:[
       X('Newton’s Universal Law of Gravitation','Hukum Kegravitian Semesta Newton'), X('Kepler’s Laws','Hukum Kepler'), X('Man-made satellites & escape velocity','Satelit buatan manusia dan halaju lepas')]},
