@@ -1,4 +1,8 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FIZIKIFY</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="FIZIKIFY: explore, simulate, learn. Virtual physics lab for KSSM Form 4 and Form 5 / makmal fizik maya KSSM Tingkatan 4 dan 5">
@@ -73,6 +77,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (max-width:520px){ .tag{letter-spacing:.2em} .start{padding:14px 26px} }
 @media (prefers-reduced-motion: reduce){ .orb,.cb,.spark,.start,.word .g::before{animation:none} .dd{transition:none} }
 </style>
+</head>
+<body>
 <div class="scene" id="scene">
   <canvas id="stars" aria-hidden="true"></canvas>
 
@@ -160,7 +166,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   setLang(getLang());
 
   /* number of ready experiments comes from the shared catalogue */
-  try { fetch('assets/catalog.js').then(r=>r.text()).then(t=>{ const n=(t.match(/X\('[^']*','[^']*','[a-z-]+'/g)||[]).length; if(n) $('#nReady').textContent=n; }).catch(()=>{}); } catch(e){}
+  try { fetch('assets/fizikify-data.js').then(r=>r.text()).then(t=>{ const n=(t.match(/X\('[^']*','[^']*','[a-z-]+'/g)||[]).length; if(n) $('#nReady').textContent=n; }).catch(()=>{}); } catch(e){}
 
   /* starfield */
   const cv = $('#stars'), c = cv.getContext('2d'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -176,5 +182,5 @@ button{font:inherit;color:inherit;cursor:pointer}
     dds.forEach(d => { const k = +d.dataset.d || 0.5; d.style.transform = `translate(${-nx*26*k}px, ${-ny*18*k}px)`; }); });
 })();
 </script>
-
-</body></html>
+</body>
+</html>

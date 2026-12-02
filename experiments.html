@@ -61,10 +61,14 @@ html,body{height:auto}
   </section>
   <p class="foot" data-i18n="foot">FIZIKIFY runs entirely in your browser. Free, with no sign-in and no data collected.</p>
 </div></div>
-<script src="assets/catalog.js"></script>
+<script src="assets/fizikify-data.js"></script>
 <script>
 (function(){
   const $ = s => document.querySelector(s);
+  if (!window.FZ || !FZ.getLang || !FZ.CAT){
+    $('#liveCards').innerHTML = '<p class="note" style="color:var(--warn)">Could not load assets/fizikify-data.js. Upload the whole "assets" folder from the zip to GitHub, then refresh. / Fail data tidak dimuatkan. Muat naik folder "assets" dan segarkan halaman.</p>';
+    return;
+  }
   const TEXT = {
     en:{ back:'← Back to home', title:'Choose an experiment', sub:'Every chapter of the KSSM Physics syllabus. Highlighted experiments are ready to open; the rest are being added one at a time.',
       readyT:'Ready to open', go:'Open experiment →', open:'Open', soon:'Soon', ch:'Chapter', prog:(r,a)=>`${r} of ${a} ready`,
