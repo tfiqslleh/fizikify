@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graphs of Linear Motion · FIZIKIFY</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FIZIKIFY: displacement-time, velocity-time and acceleration-time graphs (KSSM Form 4 Chapter 2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/fizikify.css">
+<style>
+.rtabs{overflow-x:auto}.rtabs button{white-space:nowrap}
+.scrub{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb, var(--panel) 90%, transparent);border:1px solid var(--line);border-radius:9px;padding:6px 10px;backdrop-filter:blur(6px)}
+.scrub input{flex:1;accent-color:var(--accent);min-width:0}
+.scrub span{font-size:12px;color:var(--muted);white-space:nowrap}
+.watch .row{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;align-items:baseline}
+.watch .row span{color:var(--muted);text-align:left}.watch .row b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seg-row{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel-2)}
+.seg-row .hd{display:flex;align-items:center;gap:8px}
+.seg-row .hd b{font-family:var(--f-display);font-size:15px}
+.seg-row .hd .kind{flex:1;font-size:12px;color:var(--muted)}
+.seg-row .field{gap:2px 8px}
+.seg-row.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.letter{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px}
+.calc{font-family:var(--f-mono);font-size:12.5px;background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.7;margin:6px 0 0;overflow-x:auto}
+.explain p{margin:0 0 8px;line-height:1.55}
+.explain h4{margin:12px 0 4px;font-family:var(--f-display);font-size:15px}
+.key{display:grid;gap:6px}
+.key div{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;background:var(--panel-2)}
+.key b{color:var(--accent)}
+.cs{width:100%;border-collapse:collapse}
+.cs td,.cs th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:normal}
+.cs canvas{width:150px;height:84px;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.cs-wrap{overflow-x:auto}
+.quiz canvas{width:100%;height:120px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.quiz .opts{display:flex;flex-direction:column;gap:6px}
+.quiz .opts button{text-align:left}
+.quiz .fb{font-size:12.5px;min-height:18px}
+@media (max-width:620px){ .results{height:560px} .scrub span.tl{display:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html" aria-label="FIZIKIFY home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="3" rx="1.5" fill="var(--ink)"/><line x1="16" y1="7" x2="23" y2="24" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23.5" cy="25" r="4.5" fill="var(--accent)"/><path d="M8 24 a10 10 0 0 0 8 3" stroke="var(--muted)" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+      FIZIKIFY
+    </a>
+    <nav class="crumb" aria-label="Current experiment"><span class="chip">Form 4</span><span>Ch 2 · Force and Motion I</span><span aria-hidden="true">›</span><b>Graphs of Linear Motion</b></nav>
+    <div class="top-actions">
+      <button class="btn" id="btnCatalog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="txt">Experiments</span></button>
+      <button class="btn" id="btnSheetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 1.5h6l3 3v10H4z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg><span class="txt">Lab sheet</span></button>
+      <button class="btn icon" id="btnSound" aria-pressed="false" aria-label="Sound effects" title="Sound effects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndWave" d="M11.5 5.5a3.5 3.5 0 0 1 0 5" opacity=".3"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="work">
+      <div class="bench-wrap" id="benchWrap">
+        <canvas id="scene" aria-label="A vehicle driving along a road. Its motion is drawn on the graph below."></canvas>
+        <div class="hud">
+          <button class="btn small primary" id="hudPlay">Play</button>
+          <button class="btn small" id="hudStep" title="Step forward 0.5 s">Step</button>
+          <button class="btn small" id="hudReset" title="Back to t = 0">Reset</button>
+          <span class="sep"></span>
+          <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed"><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+        </div>
+        <div class="watch" aria-live="off"><span class="label">Live readout</span>
+          <div class="row"><span>t</span><b id="wT">0.00 s</b><span>s</span><b id="wS">0.0 m</b><span>v</span><b id="wV">0.0 m/s</b><span>a</span><b id="wA">0.0 m/s²</b></div></div>
+        <div class="scrub"><span class="tl">Time</span><input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Time"><span class="mono" id="scrubT">0.00 / 10.00 s</span></div>
+      </div>
+
+      <div class="results">
+        <div class="rtabs" role="tablist">
+          <button role="tab" aria-selected="true" data-v="s">Displacement–time</button>
+          <button role="tab" aria-selected="false" data-v="v">Velocity–time</button>
+          <button role="tab" aria-selected="false" data-v="a">Acceleration–time</button>
+          <button role="tab" aria-selected="false" data-v="all">All three</button>
+          <span class="spacer"></span>
+          <span class="note" style="margin:0 6px 6px 0;white-space:nowrap">Show on graph</span>
+          <div class="seg" style="margin-bottom:6px"><button id="ovGrad" aria-pressed="true">Gradient</button><button id="ovArea" aria-pressed="true">Area</button></div>
+        </div>
+        <div class="rbody"><div class="rpane" style="padding:4px 6px"><canvas id="gr" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="insp">Journey</button>
+        <button role="tab" aria-selected="false" data-t="read">Read graph</button>
+        <button role="tab" aria-selected="false" data-t="ctrl">Controls</button>
+        <button role="tab" aria-selected="false" data-t="chal">Challenges</button>
+      </div>
+
+      <div class="tabpane" id="tp-insp">
+        <div class="sect"><h3>Vehicle</h3><div class="chips" id="vehicles"><button data-k="car">Car</button><button data-k="bike">Motorcycle</button><button data-k="lorry">Lorry</button></div></div>
+        <div class="sect"><h3>Quick journeys</h3>
+          <div class="chips" id="presets"><button data-p="uniform">Uniform velocity</button><button data-p="uacc">Uniform acceleration</button><button data-p="decel">Deceleration to rest</button><button data-p="stopgo">Stop and go</button><button data-p="round">Out and back</button></div></div>
+        <div class="sect"><h3>Build your journey</h3>
+          <div class="field"><label for="inU">Starting velocity, u</label><output id="outU" class="mono"></output><input type="range" id="inU" min="-20" max="30" step="1"></div>
+          <div id="segs" class="sect"></div>
+          <button class="btn" id="btnAdd">+ Add a stage</button>
+          <p class="note">Each stage has a duration and a constant acceleration. Set acceleration to 0 for uniform velocity. Drag the graph or the time slider to look at any moment.</p></div>
+        <div class="sect"><h3>Live telemetry</h3><div class="tele">
+          <div><span>Time t</span><b id="tT">–</b></div><div><span>Displacement s</span><b id="tS">–</b></div>
+          <div><span>Velocity v</span><b id="tV">–</b></div><div><span>Acceleration a</span><b id="tA">–</b></div>
+          <div><span>Distance travelled</span><b id="tD">–</b></div><div><span>Speed |v|</span><b id="tSp">–</b></div>
+          <div><span>Average velocity s/t</span><b id="tAv">–</b></div><div><span>Average speed d/t</span><b id="tAs">–</b></div></div></div>
+      </div>
+
+      <div class="tabpane" id="tp-read" hidden>
+        <div class="sect"><h3>You are looking at</h3><div class="explain" id="explain"></div></div>
+        <div class="sect"><h3>Key ideas</h3><div class="key" id="keyIdeas"></div></div>
+        <button class="btn primary" id="btnCheat">Motion cheat sheet</button>
+      </div>
+
+      <div class="tabpane" id="tp-ctrl" hidden>
+        <div class="sect"><h3>Simulation</h3><div class="actgrid"><button class="btn primary" id="cPlay">Play</button><button class="btn" id="cStep">Step 0.5 s</button><button class="btn" id="cReset">Reset to t = 0</button><button class="btn" id="cBack">Step back</button></div></div>
+        <div class="sect"><h3>Display</h3><div class="toggles" id="toggles"></div></div>
+        <div class="sect"><h3>Keyboard</h3><p class="note"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> reset · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> choose graph</p></div>
+      </div>
+
+      <div class="tabpane" id="tp-chal" hidden>
+        <p class="note">Each challenge is checked the moment your journey meets the goal. Build it in the Journey tab.</p>
+        <div id="chList" class="sect"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mCatalog" hidden role="dialog" aria-modal="true" aria-labelledby="catTitle"><div class="sheet"><header><h2 id="catTitle">Choose an experiment</h2><button class="btn" data-close>Close</button></header><p class="note">Physics KSSM, organised by chapter. Highlighted experiments are ready.</p><div class="forms" id="catForms"></div></div></div>
+
+<div class="modal" id="mCheat" hidden role="dialog" aria-modal="true" aria-labelledby="cheatTitle"><div class="sheet"><header><h2 id="cheatTitle">Motion cheat sheet</h2><button class="btn" data-close>Close</button></header>
+  <p class="note">The shape of each graph for the five motions in KSSM. Press <b>Try it</b> to load a motion onto the road.</p><div class="cs-wrap"><table class="cs" id="csTable"></table></div></div></div>
+
+<div class="modal" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet narrow">
+  <header><h2 id="sheetTitle">Lab sheet: Graphs of Linear Motion</h2><button class="btn" data-close>Close</button></header>
+  <p><span class="chip">Form 4 · Chapter 2 Force and Motion I · Linear motion</span></p>
+  <h3>Aim</h3><p>To interpret displacement–time, velocity–time and acceleration–time graphs, and to find velocity, acceleration, displacement and change in velocity from them.</p>
+  <h3>Key relationships</h3>
+  <ul><li><b>Displacement–time graph:</b> gradient = Δs / Δt = velocity.</li><li><b>Velocity–time graph:</b> gradient = Δv / Δt = acceleration. Area under the graph = displacement.</li><li><b>Acceleration–time graph:</b> area under the graph = change in velocity, v − u.</li></ul>
+  <h3>Procedure</h3>
+  <ol><li>Choose a vehicle and a quick journey, for example <b>Uniform acceleration</b>. Press <b>Play</b>.</li><li>Choose <b>Displacement–time</b>, <b>Velocity–time</b> or <b>Acceleration–time</b>. Watch the moving cursor trace the graph.</li><li>Drag the cursor along the graph. Open <b>Read graph</b> to see what the shape means and the working for the gradient and area.</li><li>Switch on <b>Gradient</b> and <b>Area</b> to see them on the graph.</li><li>Change the stages in the Journey tab and predict the shape before you look.</li></ol>
+  <h3>What the shapes tell you</h3>
+  <ul><li><b>Stationary:</b> s–t horizontal; v–t on the time axis; a–t on the time axis.</li><li><b>Uniform velocity:</b> s–t straight and sloping; v–t horizontal; a–t on the axis.</li><li><b>Uniform acceleration:</b> s–t curving upward; v–t straight and sloping up; a–t horizontal above the axis.</li><li><b>Uniform deceleration:</b> s–t curving and flattening; v–t straight and sloping down; a–t horizontal below the axis.</li><li><b>Reversing:</b> s–t falls; v–t below the axis; the area below the axis is negative displacement.</li></ul>
+</div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="../assets/fizikify-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const TAU = Math.PI*2;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const f1 = (v,d=1) => { const x = Math.abs(v) < 0.5*Math.pow(10,-d) ? 0 : v; return x.toFixed(d); };
+const LET = 'ABCDEFGH', MAX_SEG = 6, MAX_T = 60;
+
+/* ---------- Journey model: stages of constant acceleration ---------- */
+const J = { u:0, segs:[{T:10, a:2}] };
+const PRE = {
+  uniform:{u:10, segs:[{T:10,a:0}]}, uacc:{u:0, segs:[{T:10,a:2}]}, decel:{u:20, segs:[{T:10,a:-2}]},
+  stopgo:{u:0, segs:[{T:5,a:3},{T:5,a:0},{T:3,a:-5},{T:4,a:0},{T:5,a:2}]}, round:{u:10, segs:[{T:5,a:0},{T:5,a:-4},{T:5,a:0}]}
+};
+function distIn(g, tau){ const sAt = x => g.v0*x + 0.5*g.a*x*x;
+  if (g.a !== 0){ const ts = -g.v0/g.a; if (ts > 0 && ts < tau) return Math.abs(sAt(ts)) + Math.abs(sAt(tau)-sAt(ts)); }
+  return Math.abs(sAt(tau)); }
+function compile(J){
+  let t=0, s=0, v=J.u, d=0; const segs = []; let maxV = Math.abs(v), maxS = 0, minS = 0, maxA = 0;
+  J.segs.forEach((g,i) => { const seg = {i, t0:t, T:g.T, t1:t+g.T, a:g.a, v0:v, s0:s, d0:d};
+    seg.v1 = v + g.a*g.T; seg.s1 = s + v*g.T + 0.5*g.a*g.T*g.T; seg.d1 = d + distIn(seg, g.T); segs.push(seg);
+    maxV = Math.max(maxV, Math.abs(seg.v1)); maxA = Math.max(maxA, Math.abs(g.a));
+    for (let k=0;k<=20;k++){ const x = g.T*k/20, sv = s + v*x + 0.5*g.a*x*x; maxS = Math.max(maxS, sv); minS = Math.min(minS, sv); }
+    t += g.T; s = seg.s1; v = seg.v1; d = seg.d1; });
+  return { u:J.u, segs, total:t, sEnd:s, vEnd:v, dEnd:d, maxV, maxS, minS, maxA };
+}
+function at(C, t){
+  t = clamp(t, 0, C.total); let seg = C.segs[C.segs.length-1]; for (const g of C.segs){ if (t <= g.t1 + 1e-9){ seg = g; break; } }
+  const tau = t - seg.t0;
+  return { t, seg, i:seg.i, s:seg.s0 + seg.v0*tau + 0.5*seg.a*tau*tau, v:seg.v0 + seg.a*tau, a:seg.a, d:seg.d0 + distIn(seg, tau) };
+}
+function segKind(g){
+  if (Math.abs(g.a) < 0.01) return Math.abs(g.v0) < 0.01 ? 'stationary' : g.v0 > 0 ? 'uniform velocity' : 'uniform velocity (reversing)';
+  if (g.v0*g.a >= 0 && g.v1*g.a >= 0) return 'uniform acceleration';
+  if (g.v0*g.a < 0 && g.v1*g.a <= 0) return 'uniform deceleration';
+  return 'decelerates, stops, then reverses';
+}
+const fSeries = { s:(g,x)=>g.s0+g.v0*x+0.5*g.a*x*x, v:(g,x)=>g.v0+g.a*x, a:g=>g.a };
+function range(C, view){
+  let lo = 0, hi = 0; for (const g of C.segs) for (let k=0;k<=24;k++){ const y = fSeries[view](g, g.T*k/24); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+  if (hi - lo < 1e-6){ lo = -1; hi = 1; }
+  const m = (hi-lo)*0.14; return [lo < 0 ? lo-m : 0, hi > 0 ? hi+m : 0];
+}
+
+/* ---------- State ---------- */
+const S = { veh:'car', t:0, playing:true, speed:1, view:'s', grad:true, area:true, loop:true, show:{arrows:true, bands:true},
+  sound:false, activeCh:null, done:new Set(), quiz:null };
+try { JSON.parse(localStorage.getItem('fizikify-graphs-done')||'[]').forEach(x=>S.done.add(x)); } catch(e){}
+const saveDone = () => { try { localStorage.setItem('fizikify-graphs-done', JSON.stringify([...S.done])); } catch(e){} };
+let C = compile(J);
+
+/* ---------- Canvas helpers ---------- */
+let TK = {};
+function readTokens(){ const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  ['--panel','--panel-2','--ink','--muted','--line','--accent','--accent-soft','--wall','--wall-2','--wood-top','--wood-front','--steel','--steel-hi','--vel','--weight','--tension','--ok','--warn'].forEach(n => TK[n.slice(2)] = v(n));
+  TK.fmono = v('--f-mono'); TK.fbody = v('--f-body'); }
+function sizeCanvas(cv, c){ const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = Math.max(1, Math.round(r.width*d)); cv.height = Math.max(1, Math.round(r.height*d)); c.setTransform(d,0,0,d,0,0); return [r.width, r.height]; }
+function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function tagc(c, R, txt, x, y, col, align='left'){
+  c.font = `600 11px ${TK.fmono}`; c.textBaseline = 'middle'; const w = c.measureText(txt).width + 10;
+  let bx = align==='right' ? x-w : align==='center' ? x-w/2 : x; bx = clamp(bx, R.x+2, Math.max(R.x+2, R.x+R.w-w-2)); y = clamp(y, R.y+10, R.y+R.h-10);
+  c.fillStyle = TK.panel; c.globalAlpha = .92; rrect(c, bx, y-9, w, 18, 5); c.fill(); c.globalAlpha = 1; c.fillStyle = col; c.textAlign = 'left'; c.fillText(txt, bx+5, y+0.5);
+}
+function arrowc(c,x1,y1,x2,y2,col){ const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<3) return; const a=Math.atan2(dy,dx), hd=Math.min(9,len*.45);
+  c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2.4; c.lineCap='round'; c.setLineDash([]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-hd*.8*Math.cos(a), y2-hd*.8*Math.sin(a)); c.stroke();
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-hd*Math.cos(a-.42), y2-hd*Math.sin(a-.42)); c.lineTo(x2-hd*Math.cos(a+.42), y2-hd*Math.sin(a+.42)); c.closePath(); c.fill(); }
+
+/* ---------- Graph drawing ---------- */
+const TITLE = { s:'Displacement–time graph', v:'Velocity–time graph', a:'Acceleration–time graph' };
+const YLAB = { s:'s / m', v:'v / m s⁻¹', a:'a / m s⁻²' };
+const IDEA = { s:'gradient = velocity', v:'gradient = acceleration · area = displacement', a:'area = change in velocity' };
+function plot(c, R, view, C, o){
+  const tc = o.t == null ? null : clamp(o.t, 0, C.total), T = C.total, mini = !!o.mini, sm = !!o.small;
+  const pad = mini ? {l:5,r:5,t:5,b:5} : {l: sm?42:50, r:12, t: sm?32:34, b: sm?20:24};
+  const [lo, hi] = range(C, view), fv = fSeries[view];
+  const X = t => R.x+pad.l + t/T*(R.w-pad.l-pad.r), Y = v => R.y+R.h-pad.b - (v-lo)/(hi-lo)*(R.h-pad.t-pad.b);
+  c.save(); c.beginPath(); c.rect(R.x, R.y, R.w, R.h); c.clip(); c.setLineDash([]); c.lineJoin='round';
+  if (!mini){
+    const ys = niceStep(hi-lo, sm?3:4), xs = niceStep(T, sm?4:7); c.lineWidth = 1; c.font = `10px ${TK.fmono}`;
+    for (let v = Math.ceil(lo/ys-1e-9)*ys; v <= hi+1e-9; v += ys){ const y = Math.round(Y(v))+.5; c.strokeStyle = Math.abs(v)<1e-9 ? TK.muted : TK.line; c.beginPath(); c.moveTo(R.x+pad.l, y); c.lineTo(R.x+R.w-pad.r, y); c.stroke();
+      c.fillStyle = TK.muted; c.textAlign='right'; c.textBaseline='middle'; c.fillText(String(+v.toFixed(2)), R.x+pad.l-5, y); }
+    for (let t = 0; t <= T+1e-9; t += xs){ const x = Math.round(X(t))+.5; c.strokeStyle = TK.line; c.beginPath(); c.moveTo(x, R.y+pad.t); c.lineTo(x, R.y+R.h-pad.b); c.stroke(); c.fillStyle = TK.muted; c.textAlign='center'; c.textBaseline='top'; c.fillText(String(+t.toFixed(2)), x, R.y+R.h-pad.b+4); }
+    if (o.bands) C.segs.forEach((g,i) => { if (i%2){ c.fillStyle = 'rgba(128,140,155,.10)'; c.fillRect(X(g.t0), R.y+pad.t, X(g.t1)-X(g.t0), R.h-pad.t-pad.b); }
+      c.fillStyle = TK.muted; c.font = `600 10px ${TK.fmono}`; c.textAlign='center'; c.textBaseline='bottom'; if (C.segs.length>1) c.fillText(LET[i], (X(g.t0)+X(g.t1))/2, R.y+pad.t-2); });
+    c.fillStyle = TK.ink; c.font = `600 10.5px ${TK.fmono}`; c.textAlign='right'; c.textBaseline='bottom'; c.fillText('t / s', R.x+R.w-pad.r, R.y+R.h-pad.b-3);
+    c.textAlign='left'; c.textBaseline='top'; c.font = `600 ${sm?11:12}px ${TK.fmono}`; c.fillText(TITLE[view], R.x+pad.l+4, R.y+4);
+    if (!sm || R.w > 380){ c.fillStyle = TK.muted; c.font = `11px ${TK.fbody}`; c.textAlign='right'; c.fillText(IDEA[view], R.x+R.w-pad.r, R.y+5); }
+    c.save(); c.translate(R.x+11, R.y+R.h/2+10); c.rotate(-Math.PI/2); c.fillStyle = TK.muted; c.font = `10px ${TK.fmono}`; c.textAlign='center'; c.textBaseline='middle'; if (!sm) c.fillText(YLAB[view], 0, 0); c.restore();
+  } else { c.strokeStyle = TK.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(X(0), R.y+4); c.lineTo(X(0), R.y+R.h-4); c.moveTo(X(0), Y(0)); c.lineTo(X(T), Y(0)); c.stroke(); }
+  // shaded area (velocity-time: displacement, acceleration-time: change in velocity)
+  if (o.area && tc != null && !mini && (view==='v' || view==='a')){
+    const poly = top => { c.save(); c.beginPath(); c.rect(R.x+pad.l, top ? R.y : Y(0), R.w, top ? Y(0)-R.y : R.y+R.h-Y(0)); c.clip(); c.beginPath(); c.moveTo(X(0), Y(0));
+      for (const g of C.segs){ if (g.t0 >= tc) break; const te = Math.min(g.t1, tc), n = view==='v' ? 1 : 1;
+        for (let k=0;k<=n;k++){ const x = (te-g.t0)*k/n; c.lineTo(X(g.t0+x), Y(fv(g,x))); } }
+      c.lineTo(X(tc), Y(0)); c.closePath(); c.fill(); c.restore(); };
+    c.globalAlpha = .3; c.fillStyle = TK.ok; poly(true); c.fillStyle = TK.weight; poly(false); c.globalAlpha = 1;
+  }
+  // curve: faint in full, bold up to the cursor
+  const path = () => { c.beginPath(); C.segs.forEach((g,i) => { if (view==='a'){ c.moveTo(X(g.t0), Y(g.a)); c.lineTo(X(g.t1), Y(g.a)); }
+      else { const n = view==='s' && Math.abs(g.a) > 1e-9 ? 40 : 1; for (let k=0;k<=n;k++){ const x = g.T*k/n, px = X(g.t0+x), py = Y(fv(g,x)); (i===0 && k===0) ? c.moveTo(px,py) : c.lineTo(px,py); } } }); };
+  c.strokeStyle = TK.accent; c.lineWidth = mini ? 2.2 : 2.8; c.lineCap = 'round';
+  if (tc != null && !mini){ c.globalAlpha = .32; path(); c.stroke(); c.globalAlpha = 1; c.save(); c.beginPath(); c.rect(R.x, R.y, X(tc)-R.x, R.h); c.clip(); path(); c.stroke(); c.restore(); } else { path(); c.stroke(); }
+  if (view==='a' && !mini){ c.setLineDash([3,3]); c.lineWidth = 1; for (let i=1;i<C.segs.length;i++){ const p = C.segs[i-1], g = C.segs[i]; if (Math.abs(p.a-g.a) > 1e-9){ c.beginPath(); c.moveTo(X(g.t0), Y(p.a)); c.lineTo(X(g.t0), Y(g.a)); c.stroke(); } } c.setLineDash([]); }
+  // gradient overlay
+  if (o.grad && tc != null && !mini && (view==='s' || view==='v')){
+    const st = at(C, tc), g = st.seg; c.lineWidth = 1.6; c.setLineDash([5,4]); c.strokeStyle = TK.tension;
+    if (view==='s'){
+      if (Math.abs(g.a) < 1e-9){ const x0=X(g.t0), x1=X(g.t1), y0=Y(g.s0), y1=Y(g.s1);
+        c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.lineTo(x1,y1); c.stroke(); c.setLineDash([]);
+        if (Math.abs(g.v0) > 1e-9){ const up = y1 < y0; tagc(c,R,`Δt = ${f1(g.T,0)} s`, (x0+x1)/2, y0+(up?13:-13), TK.tension,'center'); tagc(c,R,`Δs = ${f1(g.s1-g.s0)} m`, x1-5, (y0+y1)/2, TK.tension,'right'); }
+        tagc(c,R,`gradient = ${Math.abs(g.v0)>1e-9 ? `Δs/Δt = ${f1(g.v0)} m/s` : '0 (stationary)'}`, (x0+x1)/2, Math.min(y0,y1)-(Math.abs(g.v0)>1e-9?14:16), TK.tension,'center');
+      } else { const d = Math.min(2.5, Math.max(0.6, T/7)), sa = st.s - st.v*d, sb = st.s + st.v*d; c.beginPath(); c.moveTo(X(tc-d), Y(sa)); c.lineTo(X(tc+d), Y(sb)); c.stroke(); c.setLineDash([]);
+        tagc(c,R,`tangent gradient = v = ${f1(st.v)} m/s`, X(tc)+10, Y(st.s)+(st.v>=0?18:-18), TK.tension); }
+    } else {
+      const x0=X(g.t0), x1=X(g.t1), y0=Y(g.v0), y1=Y(g.v1); c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); if (Math.abs(g.a)>1e-9) c.lineTo(x1,y1); c.stroke(); c.setLineDash([]);
+      if (Math.abs(g.a) > 1e-9){ const up = y1 < y0; tagc(c,R,`Δt = ${f1(g.T,0)} s`, (x0+x1)/2, y0+(up?13:-13), TK.tension,'center'); tagc(c,R,`Δv = ${f1(g.v1-g.v0)} m/s`, x1-5, (y0+y1)/2, TK.tension,'right'); }
+      tagc(c,R,`gradient = ${Math.abs(g.a)>1e-9 ? `Δv/Δt = ${f1(g.a)} m/s²` : '0 → a = 0'}`, (x0+x1)/2, Math.min(y0,y1)-16, TK.tension,'center');
+    }
+  }
+  // area label
+  if (o.area && tc != null && !mini && (view==='v' || view==='a') && tc > 0.05){ const st = at(C, tc);
+    tagc(c,R, view==='v' ? `area = s = ${f1(st.s)} m` : `area = v − u = ${f1(st.v-C.u)} m/s`, X(tc)-6, Y(0)+(hi>0 && lo<0 ? 14 : -14), TK.ink, 'right'); }
+  // cursor
+  if (tc != null && !mini){ const st = at(C, tc), val = view==='s' ? st.s : view==='v' ? st.v : st.a;
+    c.strokeStyle = TK.ink; c.globalAlpha = .55; c.setLineDash([2,3]); c.lineWidth = 1; c.beginPath(); c.moveTo(X(tc), R.y+pad.t-4); c.lineTo(X(tc), R.y+R.h-pad.b); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    c.fillStyle = TK.accent; c.strokeStyle = TK.panel; c.lineWidth = 2; c.beginPath(); c.arc(X(tc), Y(val), 5, 0, TAU); c.fill(); c.stroke(); }
+  c.restore();
+  return { x0:R.x+pad.l, x1:R.x+R.w-pad.r, y0:R.y, y1:R.y+R.h, T };
+}
+
+/* ---------- Scene: road, vehicles ---------- */
+const scn = $('#scene'), sc = scn.getContext('2d'); let SW = 600, SH = 300; let wheelA = 0;
+const VEH = {
+  car:{ len:96, wr:11, col:'#e5533d', body(c){ c.fillStyle=this.col; rrect(c,-48,-26,96,18,5); c.fill(); rrect(c,-26,-42,50,20,8); c.fill();
+      c.fillStyle='#bfe3f5'; rrect(c,-21,-38,18,14,3); c.fill(); rrect(c,1,-38,18,14,3); c.fill(); }, wheels:[-28,28], front:48, back:-48, ly:-17 },
+  bike:{ len:60, wr:12, col:'#2f7fd1', body(c){ c.strokeStyle=this.col; c.lineWidth=5; c.lineCap='round'; c.beginPath(); c.moveTo(-22,-12); c.lineTo(-6,-30); c.lineTo(14,-30); c.lineTo(22,-12); c.stroke();
+      c.fillStyle=this.col; rrect(c,-14,-36,26,8,4); c.fill(); c.fillStyle='#f1c40f'; c.beginPath(); c.arc(-2,-52,7,0,TAU); c.fill(); c.fillStyle='#333'; rrect(c,-8,-46,12,16,4); c.fill();
+      c.strokeStyle='#555'; c.lineWidth=3; c.beginPath(); c.moveTo(14,-30); c.lineTo(20,-40); c.lineTo(28,-40); c.stroke(); }, wheels:[-26,26], front:34, back:-34, ly:-22 },
+  lorry:{ len:150, wr:12, col:'#3aa17e', body(c){ c.fillStyle='#8a97a6'; rrect(c,-76,-58,98,44,3); c.fill(); c.fillStyle=this.col; rrect(c,26,-44,48,30,5); c.fill();
+      c.fillStyle='#bfe3f5'; rrect(c,50,-40,20,14,3); c.fill(); }, wheels:[-52,-30,46], front:74, back:-76, ly:-24 }
+};
+function drawScene(st){
+  const c = sc, W = SW, H = SH, gy = H*0.5, v = VEH[S.veh], scale = Math.min(1.6, Math.max(.8, W/700));
+  const mpx = clamp(W/110, 3, 8);   // pixels per metre of road
+  c.clearRect(0,0,W,H);
+  const sky = c.createLinearGradient(0,0,0,gy); sky.addColorStop(0, TK['wall']); sky.addColorStop(1, TK['wall-2']); c.fillStyle = sky; c.fillRect(0,0,W,gy);
+  // far hills (parallax)
+  c.fillStyle = TK['panel-2']; c.globalAlpha = .7; c.beginPath(); c.moveTo(0,gy); const off = st.s*mpx*0.12;
+  for (let x=0;x<=W;x+=12) c.lineTo(x, gy-34-Math.sin((x+off)/70)*14-Math.sin((x+off)/23)*4); c.lineTo(W,gy); c.fill(); c.globalAlpha = 1;
+  // road
+  c.fillStyle = '#4a5260'; c.fillRect(0,gy,W,H*0.22); c.fillStyle = TK['wood-top']; c.fillRect(0,gy+H*0.22,W,H-gy-H*0.22);
+  const carX = W*0.5 - clamp(st.s*mpx, -W*0.0, 1e9)*0; // car fixed at centre, world scrolls
+  const camS = st.s, cx = W*0.5;
+  // metre markers every 10 m
+  c.font = `10px ${TK.fmono}`; c.textAlign='center'; c.textBaseline='top'; const lo = camS - cx/mpx - 5, hi = camS + cx/mpx + 5;
+  for (let m = Math.floor(lo/10)*10; m <= hi; m += 10){ const x = cx + (m-camS)*mpx; c.fillStyle = '#e8e8e8'; c.fillRect(x-1, gy+4, 2, 8); c.fillStyle = TK.muted; c.fillText(m+' m', x, gy+H*0.22+6); }
+  // dashed centre line
+  c.fillStyle = '#e8d96a'; for (let m = Math.floor(lo/4)*4; m <= hi; m += 4){ const x = cx + (m-camS)*mpx; c.fillRect(x, gy+H*0.11-1.5, Math.min(2*mpx, 24), 3); }
+  // start line
+  const x0 = cx + (0-camS)*mpx; if (x0 > -20 && x0 < W+20){ c.fillStyle='#fff'; c.fillRect(x0-2, gy-2, 4, H*0.22+2); c.fillStyle=TK.ink; c.textBaseline='bottom'; c.font=`600 10px ${TK.fmono}`; c.fillText('START (s = 0)', x0, gy-6); }
+  // vehicle
+  c.save(); c.translate(cx, gy+H*0.11+4); c.scale(scale, scale); const braking = st.a*Math.sign(st.v||st.a) < -0.01 && Math.abs(st.v) > 0.05, back = st.v < -0.05;
+  c.fillStyle='rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0,0,v.len*0.5,5,0,0,TAU); c.fill();
+  v.body(c);
+  c.fillStyle = braking ? '#ff3030' : '#8a2a2a'; const lx = back ? v.front : v.back; c.fillRect(lx-3, v.ly-4, 6, 8);
+  v.wheels.forEach(wx => { c.save(); c.translate(wx, -v.wr); c.fillStyle='#222'; c.beginPath(); c.arc(0,0,v.wr,0,TAU); c.fill(); c.fillStyle='#bbb'; c.beginPath(); c.arc(0,0,v.wr*0.5,0,TAU); c.fill();
+    c.rotate(wheelA); c.strokeStyle='#555'; c.lineWidth=2; c.beginPath(); c.moveTo(-v.wr*.5,0); c.lineTo(v.wr*.5,0); c.moveTo(0,-v.wr*.5); c.lineTo(0,v.wr*.5); c.stroke(); c.restore(); });
+  if (Math.abs(st.v) > 12){ c.strokeStyle='rgba(255,255,255,.5)'; c.lineWidth=2; const dir = st.v>0?-1:1; for (let i=0;i<3;i++){ const y = -14-i*10; c.beginPath(); c.moveTo(dir*(v.len*.5+10), y); c.lineTo(dir*(v.len*.5+10+Math.min(40,Math.abs(st.v)*1.2)), y); c.stroke(); } }
+  c.restore();
+  // v and a arrows above the vehicle
+  if (S.show.arrows){ const ay = gy - 22*scale - 52*scale, k = 4;
+    if (Math.abs(st.v) > 0.05){ arrowc(c, cx, ay, cx + clamp(st.v*k*scale, -W*.4, W*.4), ay, TK.vel); tagc(c, {x:0,y:0,w:W,h:H}, `v = ${f1(st.v)} m/s`, cx + clamp(st.v*k*scale,-W*.4,W*.4)/2, ay-14, TK.vel, 'center'); }
+    if (Math.abs(st.a) > 0.01){ const y2 = ay + 24; arrowc(c, cx, y2, cx + clamp(st.a*k*4*scale, -W*.4, W*.4), y2, TK.weight); tagc(c, {x:0,y:0,w:W,h:H}, `a = ${f1(st.a)} m/s²`, cx + clamp(st.a*k*4*scale,-W*.4,W*.4)/2, y2+14, TK.weight, 'center'); } }
+  // displacement bar from start
+  const bx0 = 14, bx1 = W-14, by = Math.max(H-76, gy+H*0.22+26); c.strokeStyle = TK.line; c.lineWidth = 6; c.lineCap='round'; c.beginPath(); c.moveTo(bx0,by); c.lineTo(bx1,by); c.stroke();
+  const span = Math.max(20, C.maxS*1.1, -C.minS*1.1), mid = C.minS < -1 ? (bx0+bx1)/2 : bx0, k2 = (C.minS < -1 ? (bx1-bx0)/2 : (bx1-bx0)) / span;
+  c.strokeStyle = TK.accent; c.beginPath(); c.moveTo(mid,by); c.lineTo(mid + st.s*k2, by); c.stroke(); c.fillStyle = TK.accent; c.beginPath(); c.arc(mid+st.s*k2, by, 6, 0, TAU); c.fill();
+  c.font = `600 10px ${TK.fmono}`; c.fillStyle = TK.muted; c.textAlign='left'; c.textBaseline='bottom'; c.fillText('displacement s from the start', bx0, by-8);
+}
+
+/* ---------- Main graph canvas ---------- */
+const gr = $('#gr'), gc = gr.getContext('2d'); let GW = 600, GH = 260, panels = [];
+function drawGraphs(){
+  const c = gc; c.clearRect(0,0,GW,GH); panels = [];
+  if (S.view !== 'all'){ const R = {x:0,y:0,w:GW,h:GH}; const m = plot(c, R, S.view, C, {t:S.t, grad:S.grad, area:S.area, bands:true}); panels.push({view:S.view, m}); return; }
+  const views = ['s','v','a'], wide = GW >= 760;
+  views.forEach((vw,i) => { const R = wide ? {x:i*GW/3, y:0, w:GW/3, h:GH} : {x:0, y:i*GH/3, w:GW, h:GH/3};
+    if (i && wide){ c.strokeStyle = TK.line; c.beginPath(); c.moveTo(R.x+.5, 6); c.lineTo(R.x+.5, GH-6); c.stroke(); }
+    if (i && !wide){ c.strokeStyle = TK.line; c.beginPath(); c.moveTo(6, R.y+.5); c.lineTo(GW-6, R.y+.5); c.stroke(); }
+    const m = plot(c, R, vw, C, {t:S.t, grad:S.grad && !(!wide && false), area:S.area, small:true, bands:true}); panels.push({view:vw, m}); });
+}
+function timeFromX(clientX){ const r = gr.getBoundingClientRect(), x = clientX - r.left; const p = panels.find(p => x >= (p.m.x0 - 40) && x <= p.m.x1 + 12) || panels[0];
+  if (!p) return null; return clamp((x - p.m.x0)/(p.m.x1 - p.m.x0), 0, 1) * C.total; }
+let dragG = false;
+gr.addEventListener('pointerdown', e => { dragG = true; gr.setPointerCapture(e.pointerId); S.playing = false; const t = timeFromX(e.clientX); if (t != null) S.t = t; syncPlay(); });
+gr.addEventListener('pointermove', e => { if (!dragG) return; const t = timeFromX(e.clientX); if (t != null) S.t = t; });
+['pointerup','pointercancel'].forEach(n => gr.addEventListener(n, () => dragG = false));
+
+/* ---------- Readouts ---------- */
+const setT = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
+function updateReadouts(){
+  const st = at(C, S.t);
+  setT('#wT', f1(S.t,2)+' s'); setT('#wS', f1(st.s)+' m'); setT('#wV', f1(st.v)+' m/s'); setT('#wA', f1(st.a)+' m/s²');
+  setT('#tT', f1(S.t,2)+' s'); setT('#tS', f1(st.s)+' m'); setT('#tV', f1(st.v)+' m/s'); setT('#tA', f1(st.a)+' m/s²');
+  setT('#tD', f1(st.d)+' m'); setT('#tSp', f1(Math.abs(st.v))+' m/s');
+  setT('#tAv', S.t > 0.01 ? f1(st.s/S.t)+' m/s' : '–'); setT('#tAs', S.t > 0.01 ? f1(st.d/S.t)+' m/s' : '–');
+  const sc2 = $('#scrub'); if (document.activeElement !== sc2) sc2.value = S.t; setT('#scrubT', `${f1(S.t,2)} / ${f1(C.total,2)} s`);
+  document.querySelectorAll('.seg-row').forEach((r,i) => r.classList.toggle('cur', i === st.i));
+}
+function syncPlay(){ const atEnd = S.t >= C.total - 1e-6; const lbl = S.playing ? 'Pause' : (atEnd ? 'Replay' : 'Play');
+  ['#hudPlay','#cPlay'].forEach(id => { $(id).textContent = lbl; }); }
+$('#scrub').addEventListener('input', e => { S.playing = false; S.t = +e.target.value; syncPlay(); });
+
+/* ---------- Journey editor ---------- */
+function totalT(){ return J.segs.reduce((s,g) => s + g.T, 0); }
+function renderSegs(){
+  const box = $('#segs'); box.innerHTML = '';
+  J.segs.forEach((g,i) => { const row = document.createElement('div'); row.className = 'seg-row'; row.dataset.i = i;
+    row.innerHTML = `<div class="hd"><span class="letter">${LET[i]}</span><b>Stage ${LET[i]}</b><span class="kind"></span>${J.segs.length>1?`<button class="btn small" data-rm="${i}" aria-label="Remove stage ${LET[i]}">Remove</button>`:''}</div>
+      <div class="field"><label for="sT${i}">Duration</label><output class="mono" data-o="T"></output><input type="range" id="sT${i}" data-f="T" min="1" max="15" step="1" value="${g.T}"></div>
+      <div class="field"><label for="sA${i}">Acceleration, a</label><output class="mono" data-o="a"></output><input type="range" id="sA${i}" data-f="a" min="-6" max="6" step="0.5" value="${g.a}"></div>`;
+    box.appendChild(row); });
+  $('#btnAdd').disabled = J.segs.length >= MAX_SEG || totalT() >= MAX_T;
+  refreshSegText();
+}
+function refreshSegText(){
+  $('#inU').value = J.u; $('#outU').textContent = f1(J.u,0)+' m/s';
+  document.querySelectorAll('.seg-row').forEach((row,i) => { const g = C.segs[i]; if (!g) return;
+    row.querySelector('.kind').textContent = segKind(g);
+    row.querySelector('[data-o=T]').textContent = f1(g.T,0)+' s'; row.querySelector('[data-o=a]').textContent = f1(g.a)+' m/s²'; });
+  $('#btnAdd').disabled = J.segs.length >= MAX_SEG || totalT() >= MAX_T;
+}
+function changed(keepStage){
+  C = compile(J); const sc2 = $('#scrub'); sc2.max = C.total; S.t = clamp(S.t, 0, C.total);
+  refreshSegText(); S.explainKey = null; onJourney(); syncPlay();
+}
+$('#inU').addEventListener('input', e => { J.u = +e.target.value; changed(); });
+$('#segs').addEventListener('input', e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest('.seg-row').dataset.i; let v = +e.target.value;
+  if (f === 'T'){ const others = totalT() - J.segs[i].T; v = Math.min(v, MAX_T - others); e.target.value = v; }
+  J.segs[i][f] = v; changed(); });
+$('#segs').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; J.segs.splice(+b.dataset.rm, 1); renderSegs(); changed(); });
+$('#btnAdd').onclick = () => { if (J.segs.length >= MAX_SEG) return; const room = MAX_T - totalT(); if (room < 1){ toast('The journey is already 60 s long.'); return; }
+  J.segs.push({T:Math.min(5, room), a:0}); renderSegs(); changed(); };
+function loadJourney(p){ J.u = p.u; J.segs = p.segs.map(g => ({...g})); renderSegs(); S.t = 0; S.playing = true; changed(); }
+$('#presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; loadJourney(PRE[b.dataset.p]); document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#vehicles').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; S.veh = b.dataset.k; document.querySelectorAll('#vehicles button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+document.querySelector('#vehicles [data-k=car]').setAttribute('aria-pressed','true');
+
+/* ---------- Toasts, tabs, modals, catalog ---------- */
+function toast(msg, win){ const t = document.createElement('div'); t.className = 'toast'+(win?' win':''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(), win?6000:3800); while ($('#toasts').children.length>3) $('#toasts').firstChild.remove(); }
+function showTab(k){ document.querySelectorAll('.tabs [data-t]').forEach(x => { const on = x.dataset.t === k; x.setAttribute('aria-selected', on); $('#tp-'+x.dataset.t).hidden = !on; }); S.explainKey = null; }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
+FZ.renderCatalog($('#catForms'), '../', 'linear-motion-graphs');
+function openModal(m){ m.hidden = false; m.querySelector('[data-close]').focus(); }
+function closeModal(m){ m.hidden = true; }
+$('#btnCatalog').onclick = () => openModal($('#mCatalog'));
+$('#btnSheetBtn').onclick = () => openModal($('#mSheet'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
+
+/* ---------- View + overlays ---------- */
+function setView(v){ S.view = v; document.querySelectorAll('.rtabs [data-v]').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v)); S.explainKey = null; sizeGraph(); }
+document.querySelector('.rtabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
+[['#ovGrad','grad'],['#ovArea','area']].forEach(([id,k]) => $(id).addEventListener('click', () => { S[k] = !S[k]; $(id).setAttribute('aria-pressed', S[k]); }));
+
+/* ---------- Explain how to read the graph ---------- */
+const KEY = {
+  s:[['Gradient','of an s–t graph = velocity (v = Δs/Δt).'],['Straight line','constant gradient, so constant velocity.'],['Horizontal line','gradient 0, so the vehicle is stationary.'],['Curve','gradient changes, so the velocity changes (acceleration).']],
+  v:[['Gradient','of a v–t graph = acceleration (a = Δv/Δt).'],['Area under the graph','= displacement (s). Area below the t-axis counts as negative.'],['Horizontal line','constant velocity, a = 0.'],['Sloping line','constant acceleration (up) or deceleration (down).']],
+  a:[['Horizontal line','constant acceleration; a = 0 lies on the t-axis.'],['Area under the graph','= change in velocity (v − u).'],['Above the axis','velocity is increasing in the positive direction.'],['Below the axis','velocity is decreasing (deceleration if moving forward).']],
+  all:[['s–t','gradient = velocity'],['v–t','gradient = acceleration, area = displacement'],['a–t','area = change in velocity'],['Read down','The three graphs share the same time axis, so one instant is the same line on all three.']]
+};
+const nm = (x,u,d=1) => `${f1(x,d)} ${u}`;
+function explainFor(view, st){
+  const g = st.seg, L = LET[g.i], one = C.segs.length > 1, where = one ? `Stage ${L}` : 'The whole journey', kind = segKind(g);
+  const head = `<p><b>${where}</b> (${f1(g.t0,0)} s to ${f1(g.t1,0)} s): <b>${kind}</b>.</p>`; let b = '';
+  if (view === 's'){
+    if (Math.abs(g.a) < 0.01 && Math.abs(g.v0) < 0.01) b = `<p>The line is <b>horizontal</b>. The displacement does not change, so the gradient is 0 and the velocity is 0. The ${S.veh === 'bike' ? 'motorcycle' : S.veh} is <b>stationary</b>.</p>`;
+    else if (Math.abs(g.a) < 0.01) b = `<p>The line is <b>straight</b>, so the gradient is constant and the velocity is constant. ${g.v0 < 0 ? 'The gradient is <b>negative</b>: the vehicle moves back towards the start.' : 'A steeper line means a higher velocity.'}</p><div class="calc">gradient = Δs / Δt<br>= (${f1(g.s1)} − ${f1(g.s0)}) / ${f1(g.T,0)}<br>= <b>${f1(g.v0)} m/s</b></div>`;
+    else b = `<p>The line is a <b>curve</b>, so the gradient keeps changing, which means the velocity is changing. ${g.v0*g.a >= 0 ? 'The curve gets <b>steeper</b>: the vehicle speeds up.' : 'The curve gets <b>flatter</b>: the vehicle slows down.'} Draw a tangent at any point: its gradient is the velocity at that instant.</p><div class="calc">at t = ${f1(st.t,2)} s the tangent gradient<br>= v = u + at<br>= ${f1(g.v0)} + (${f1(g.a)})(${f1(st.t-g.t0,2)})<br>= <b>${f1(st.v)} m/s</b></div>`;
+  } else if (view === 'v'){
+    if (Math.abs(g.a) < 0.01 && Math.abs(g.v0) < 0.01) b = `<p>The line lies <b>on the t-axis</b>: v = 0, so the vehicle is stationary. The area under it is 0, so there is no change in displacement.</p>`;
+    else if (Math.abs(g.a) < 0.01) b = `<p>The line is <b>horizontal</b>: the velocity is constant, so the gradient is 0 and a = 0. The area under it is a rectangle.</p><div class="calc">area = v × t<br>= ${f1(g.v0)} × ${f1(g.T,0)}<br>= <b>${f1(g.s1-g.s0)} m</b> (displacement in this stage)</div>`;
+    else b = `<p>The line <b>${g.a > 0 ? 'slopes upwards' : 'slopes downwards'}</b>, so the velocity changes steadily. The gradient is the acceleration; the area under the line is the displacement.</p><div class="calc">gradient = Δv / Δt<br>= (${f1(g.v1)} − ${f1(g.v0)}) / ${f1(g.T,0)} = <b>${f1(g.a)} m/s²</b><br><br>area = ½(u + v)t<br>= ½(${f1(g.v0)} + ${f1(g.v1)})(${f1(g.T,0)})<br>= <b>${f1(g.s1-g.s0)} m</b></div>${g.v0*g.v1 < 0 ? '<p>The line crosses the t-axis: the vehicle stops for an instant and then reverses. The area below the axis is displacement in the opposite direction.</p>' : ''}`;
+  } else {
+    if (Math.abs(g.a) < 0.01) b = `<p>The line lies <b>on the t-axis</b>: a = 0, so the velocity is not changing. ${Math.abs(g.v0) < 0.01 ? 'The vehicle is at rest.' : 'The vehicle moves at a constant velocity.'} The area is 0, so Δv = 0.</p>`;
+    else b = `<p>The line is <b>horizontal ${g.a > 0 ? 'above' : 'below'} the axis</b>: the acceleration is constant${g.a < 0 ? ' and negative' : ''}. The area under it (a rectangle) is the change in velocity.</p><div class="calc">area = a × t<br>= ${f1(g.a)} × ${f1(g.T,0)}<br>= <b>${f1(g.v1-g.v0)} m/s</b> = v − u<br>${f1(g.v0)} → ${f1(g.v1)} m/s</div>${g.a < 0 && g.v0 > 0 ? '<p>Negative acceleration while moving forward is called <b>deceleration</b>.</p>' : ''}`;
+  }
+  return head + b;
+}
+function renderExplain(){
+  const st = at(C, S.t), key = S.view + '|' + st.i + '|' + S.veh + '|' + JSON.stringify(J) + '|' + (S.view !== 'a' && S.view !== 'all' ? Math.round(S.t*4) : 0);
+  if (S.explainKey === key) return; S.explainKey = key;
+  const v = S.view === 'all' ? 'v' : S.view;
+  $('#explain').innerHTML = (S.view === 'all' ? '<p class="note">All three graphs share one time axis. Drag the time slider and watch the same instant on each. Explained below with the velocity–time graph:</p>' : '') + explainFor(v, st);
+  $('#keyIdeas').innerHTML = KEY[S.view].map(([a,b]) => `<div><b>${a}</b> ${b}</div>`).join('');
+}
+
+/* ---------- Cheat sheet ---------- */
+const CS = [
+  {n:'Stationary', j:{u:0,segs:[{T:10,a:0}]}, t:['Horizontal line','On the t-axis','On the t-axis'], p:{u:0,segs:[{T:5,a:0},{T:5,a:0}]}},
+  {n:'Uniform velocity', j:{u:5,segs:[{T:10,a:0}]}, t:['Straight line, sloping','Horizontal line','On the t-axis (a = 0)']},
+  {n:'Uniform acceleration', j:{u:0,segs:[{T:10,a:1}]}, t:['Curve, getting steeper','Straight line, sloping up','Horizontal line above the axis']},
+  {n:'Uniform deceleration', j:{u:10,segs:[{T:10,a:-1}]}, t:['Curve, getting flatter','Straight line, sloping down','Horizontal line below the axis']},
+  {n:'Slows, stops, reverses', j:{u:6,segs:[{T:10,a:-1.2}]}, t:['Curve that peaks, then falls back','Line crosses the t-axis','Horizontal line below the axis']}
+];
+function buildCheat(){
+  $('#csTable').innerHTML = `<thead><tr><th>Motion</th><th>s–t</th><th>v–t</th><th>a–t</th><th></th></tr></thead><tbody>` + CS.map((m,i) =>
+    `<tr><th scope="row">${m.n}</th>` + ['s','v','a'].map((v,k) => `<td><canvas data-i="${i}" data-v="${v}" aria-label="${m.n}: ${TITLE[v]}"></canvas><div class="note" style="margin:3px 0 0">${m.t[k]}</div></td>`).join('') + `<td><button class="btn small" data-try="${i}">Try it</button></td></tr>`).join('') + '</tbody>';
+}
+function drawCheat(){ document.querySelectorAll('#csTable canvas').forEach(cv => { const c = cv.getContext('2d'), [w,h] = sizeCanvas(cv, c), m = CS[+cv.dataset.i]; c.clearRect(0,0,w,h); plot(c, {x:0,y:0,w,h}, cv.dataset.v, compile(m.j), {mini:true}); }); }
+$('#btnCheat').onclick = () => { buildCheat(); openModal($('#mCheat')); drawCheat(); };
+$('#csTable').addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; const m = CS[+b.dataset.try]; closeModal($('#mCheat'));
+  loadJourney(m.p || m.j); document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed','false')); toast(`Loaded: ${m.n}. Switch graphs to compare the shapes.`); });
+
+/* ---------- Display toggles + sound ---------- */
+const TOGS = [['arrows','Velocity and acceleration arrows'],['loop','Loop the journey']];
+$('#toggles').innerHTML = TOGS.map(([k,l]) => `<div class="tog"><span class="lbl"><label for="tg-${k}">${l}</label></span><span class="switch"><input type="checkbox" id="tg-${k}" data-k="${k}" checked><span></span></span></div>`).join('')
+  + `<div class="tog"><span class="lbl"><label for="tg-sound">Sound effects</label></span><span class="switch"><input type="checkbox" id="tg-sound"><span></span></span></div>`;
+$('#toggles').onchange = e => { const k = e.target.dataset.k; if (k === 'loop') S.loop = e.target.checked; else if (k) S.show[k] = e.target.checked; else if (e.target.id === 'tg-sound') setSound(e.target.checked); };
+let AC = null, eng = null;
+function tone(f,d,type='sine',vol=.08,when=0){ const t = AC.currentTime+when, o = AC.createOscillator(), g = AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
+function snd(k){ if (!S.sound || !AC) return; if (k==='click') tone(620,.05,'triangle',.06); else if (k==='win'){ tone(660,.18,'sine',.08); tone(880,.18,'sine',.08,.12); tone(1320,.3,'sine',.07,.24); } else if (k==='no') tone(220,.2,'sawtooth',.04); }
+function setSound(on){ S.sound = on; if (on && !AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ S.sound = false; } }
+  if (S.sound && AC){ AC.resume && AC.resume(); if (!eng){ const o = AC.createOscillator(), g = AC.createGain(); o.type='sawtooth'; o.frequency.value=60; g.gain.value=0; o.connect(g).connect(AC.destination); o.start(); eng = {o,g}; } }
+  if (eng && !S.sound) eng.g.gain.value = 0;
+  $('#sndWave').setAttribute('opacity', S.sound?1:.3); $('#btnSound').setAttribute('aria-pressed', S.sound); $('#tg-sound').checked = S.sound; }
+$('#btnSound').onclick = () => setSound(!S.sound);
+
+/* ---------- Challenges ---------- */
+const QOPTS = ['Stationary','Uniform velocity','Uniform acceleration','Uniform deceleration'];
+const QPOOL = [
+  {v:'s', j:{u:6,segs:[{T:10,a:0}]}, a:1, why:'A straight, sloping s–t line has a constant gradient, so the velocity is constant.'},
+  {v:'s', j:{u:0,segs:[{T:10,a:0}]}, a:0, why:'A horizontal s–t line has gradient 0: the displacement is not changing.'},
+  {v:'s', j:{u:0,segs:[{T:10,a:1.5}]}, a:2, why:'The curve gets steeper, so the gradient (velocity) is increasing: acceleration.'},
+  {v:'v', j:{u:8,segs:[{T:10,a:0}]}, a:1, why:'A horizontal v–t line means the velocity stays the same.'},
+  {v:'v', j:{u:0,segs:[{T:10,a:2}]}, a:2, why:'A v–t line sloping upwards has a positive gradient: uniform acceleration.'},
+  {v:'v', j:{u:15,segs:[{T:10,a:-1.5}]}, a:3, why:'The v–t line slopes downwards: the velocity falls steadily, so uniform deceleration.'},
+  {v:'a', j:{u:0,segs:[{T:10,a:3}]}, a:2, why:'A horizontal a–t line above the axis is a constant positive acceleration.'},
+  {v:'a', j:{u:15,segs:[{T:10,a:-3}]}, a:3, why:'A horizontal a–t line below the axis, with the vehicle moving forward, is a deceleration.'}
+];
+const CHALS = [
+  {id:'top20', t:'Top speed', d:'Build a journey where the vehicle reaches a speed of at least 20 m/s.', ok:c => c.maxV >= 20, hint:'Raise the starting velocity or accelerate for longer.'},
+  {id:'hundred', t:'Exactly 100 m', d:'Finish with a displacement of 100 m (within 1 m).', ok:c => Math.abs(c.sEnd-100) <= 1, hint:'Area under the v–t graph = displacement.'},
+  {id:'stop', t:'Brake to a stop', d:'Reach at least 10 m/s, then finish at rest (final v = 0).', ok:c => c.maxV >= 10 && Math.abs(c.vEnd) < 0.01 && c.total > 0, hint:'Use a negative acceleration: a = −Δv/t.'},
+  {id:'round', t:'Round trip', d:'Return exactly to the start (final s = 0) after travelling at least 40 m.', ok:c => Math.abs(c.sEnd) < 0.5 && c.dEnd >= 40, hint:'The velocity must become negative. Areas above and below the axis cancel.'},
+  {id:'quiz', t:'Graph detective', d:'Identify the motion from its graph: 3 correct in a row.', quiz:true}
+];
+function renderChallenges(){
+  $('#chList').innerHTML = CHALS.map(c => { const done = S.done.has(c.id), act = S.activeCh === c.id;
+    return `<div class="ch ${done?'done':''} ${act?'active':''}" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel-2)">
+      <b>${done?'✓ ':''}${c.t}</b><p class="note" style="margin:4px 0 8px">${c.d}</p>
+      ${act && c.hint ? `<p class="note" style="margin:0 0 8px">Hint: ${c.hint}</p>` : ''}
+      ${act && c.quiz ? '<div class="quiz" id="quizBox"></div>' : `<button class="btn small ${act?'':'primary'}" data-ch="${c.id}">${done?'Do it again':act?'Restart':'Start'}</button>`}</div>`; }).join('');
+  if (S.activeCh === 'quiz') renderQuiz();
+}
+$('#chList').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (!b) return; startCh(b.dataset.ch); });
+function startCh(id){ S.activeCh = id; if (id === 'quiz'){ S.quiz = {streak:0, last:-1, q:null}; nextQ(); }
+  else { loadJourney({u:0, segs:[{T:5,a:0}]}); document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed','false')); }
+  renderChallenges(); toast(`Challenge started: ${CHALS.find(c => c.id===id).t}`); snd('click'); }
+function win(id, msg){ const c = CHALS.find(x => x.id === id); S.done.add(id); saveDone(); S.activeCh = null; renderChallenges(); toast(`Challenge complete: ${c.t}. ${msg||''}`, true); snd('win'); }
+function checkCh(){ const c = CHALS.find(x => x.id === S.activeCh); if (!c || c.quiz) return;
+  if (c.ok(C)) win(c.id, `Final s = ${f1(C.sEnd)} m, top speed ${f1(C.maxV)} m/s.`); }
+function nextQ(){ let i; do { i = Math.floor(Math.random()*QPOOL.length); } while (i === S.quiz.last && QPOOL.length > 1); S.quiz.last = i; S.quiz.q = QPOOL[i]; S.quiz.answered = false; }
+function renderQuiz(){ const box = $('#quizBox'); if (!box || !S.quiz) return; const q = S.quiz.q;
+  box.innerHTML = `<p class="note" style="margin:0 0 6px">Streak: <b>${S.quiz.streak}</b> / 3. What motion does this ${TITLE[q.v]} show?</p><canvas id="qCv"></canvas>
+    <div class="opts" style="margin-top:8px">${QOPTS.map((o,i) => `<button class="btn small" data-q="${i}">${o}</button>`).join('')}</div><div class="fb" id="qFb"></div>`;
+  const cv = $('#qCv'), c = cv.getContext('2d'), [w,h] = sizeCanvas(cv, c); plot(c, {x:0,y:0,w,h}, q.v, compile(q.j), {mini:true}); }
+$('#chList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b || !S.quiz) return;
+  if (S.quiz.answered){ nextQ(); renderQuiz(); return; }
+  const q = S.quiz.q, ok = +b.dataset.q === q.a; S.quiz.answered = true; S.quiz.streak = ok ? S.quiz.streak+1 : 0;
+  document.querySelectorAll('#quizBox [data-q]').forEach(x => { x.disabled = true; if (+x.dataset.q === q.a) x.classList.add('primary'); });
+  $('#qFb').innerHTML = `<b style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'Correct.':'Not quite.'}</b> ${q.why}`;
+  if (S.quiz.streak >= 3){ setTimeout(() => win('quiz','Three in a row.'), 900); return; }
+  snd(ok?'click':'no'); const nb = document.createElement('button'); nb.className = 'btn small primary'; nb.textContent = 'Next graph'; nb.dataset.q = 'next'; $('#qFb').after(nb); });
+
+/* ---------- Controls ---------- */
+function togglePlay(){ if (S.t >= C.total - 1e-6){ S.t = 0; S.playing = true; } else S.playing = !S.playing; S.hold = 0; syncPlay(); snd('click'); }
+function stepBy(d){ S.playing = false; S.t = clamp(S.t + d, 0, C.total); syncPlay(); }
+function resetT(){ S.t = 0; S.playing = false; S.hold = 0; syncPlay(); }
+['#hudPlay','#cPlay'].forEach(id => $(id).onclick = togglePlay);
+['#hudStep','#cStep'].forEach(id => $(id).onclick = () => stepBy(0.5));
+$('#cBack').onclick = () => stepBy(-0.5);
+['#hudReset','#cReset'].forEach(id => $(id).onclick = resetT);
+$('#speedSeg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; document.querySelectorAll('#speedSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(closeModal);
+  if (e.target.closest('input,select,textarea,button') && (e.key === ' ' )) return; if (e.target.closest('input[type=text],select,textarea')) return;
+  if (e.key === ' '){ e.preventDefault(); togglePlay(); } else if (e.key === 'ArrowRight'){ e.preventDefault(); stepBy(.5); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); stepBy(-.5); }
+  else if (e.key === 'r' || e.key === 'R') resetT(); else if ('1234'.includes(e.key) && e.key) setView(['s','v','a','all'][+e.key-1]); });
+
+/* ---------- Hook, sizing, loop ---------- */
+function onJourney(){ checkCh(); }
+function sizeGraph(){ [GW,GH] = sizeCanvas(gr, gc); }
+function sizeScene(){ [SW,SH] = sizeCanvas(scn, sc); }
+new ResizeObserver(sizeScene).observe($('#benchWrap'));
+new ResizeObserver(sizeGraph).observe(document.querySelector('.rbody'));
+const onTheme = () => readTokens();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+
+let last = performance.now(), uiAcc = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (S.playing && !document.hidden){
+    if (S.t >= C.total - 1e-6){ S.hold = (S.hold||0) + dt; if (S.loop && S.hold > 1){ S.t = 0; S.hold = 0; } else if (!S.loop){ S.playing = false; syncPlay(); } }
+    else { S.t = Math.min(C.total, S.t + dt*S.speed); S.hold = 0; if (S.t >= C.total - 1e-6 && !S.loop){ S.playing = false; syncPlay(); } }
+  }
+  const st = at(C, S.t); wheelA += st.v*(S.playing?dt*S.speed:0)/0.35;
+  if (eng && S.sound) eng.g.gain.value = S.playing && Math.abs(st.v) > .1 ? 0.012 : 0, eng.o.frequency.value = 55 + Math.abs(st.v)*5;
+  drawScene(st); drawGraphs();
+  uiAcc += dt; if (uiAcc > .08){ uiAcc = 0; updateReadouts(); renderExplain(); }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Init ---------- */
+readTokens(); sizeScene(); sizeGraph(); renderSegs(); changed(); renderChallenges(); syncPlay();
+document.querySelector('#presets [data-p=uacc]').setAttribute('aria-pressed','true');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
