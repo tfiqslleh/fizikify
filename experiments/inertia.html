@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inertia · FIZIKIFY</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FIZIKIFY: inertia balance, the tablecloth trick and braking vehicles (KSSM Form 4 Chapter 2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/fizikify.css">
+<style>
+.rtabs{overflow-x:auto}.rtabs button{white-space:nowrap}
+.scrub{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb, var(--panel) 90%, transparent);border:1px solid var(--line);border-radius:9px;padding:6px 10px;backdrop-filter:blur(6px)}
+.scrub input{flex:1;accent-color:var(--accent);min-width:0}
+.scrub span{font-size:12px;color:var(--muted);white-space:nowrap}
+.watch .row{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;align-items:baseline}
+.watch .row span{color:var(--muted);text-align:left}.watch .row b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seg-row{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel-2)}
+.seg-row .hd{display:flex;align-items:center;gap:8px}
+.seg-row .hd b{font-family:var(--f-display);font-size:15px}
+.seg-row .hd .kind{flex:1;font-size:12px;color:var(--muted)}
+.seg-row .field{gap:2px 8px}
+.seg-row.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.letter{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px}
+.calc{font-family:var(--f-mono);font-size:12.5px;background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.7;margin:6px 0 0;overflow-x:auto}
+.explain p{margin:0 0 8px;line-height:1.55}
+.explain h4{margin:12px 0 4px;font-family:var(--f-display);font-size:15px}
+.key{display:grid;gap:6px}
+.key div{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;background:var(--panel-2)}
+.key b{color:var(--accent)}
+.cs{width:100%;border-collapse:collapse}
+.cs td,.cs th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:normal}
+.cs canvas{width:150px;height:84px;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.cs-wrap{overflow-x:auto}
+.quiz canvas{width:100%;height:120px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.quiz .opts{display:flex;flex-direction:column;gap:6px}
+.quiz .opts button{text-align:left}
+.quiz .fb{font-size:12.5px;min-height:18px}
+@media (max-width:620px){ .results{height:560px} .scrub span.tl{display:none} }
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl thead th{color:var(--muted);font-weight:600;font-size:11px}
+.tbl tr.tot td,.tbl tr.tot th{font-weight:700;border-top:2px solid var(--line)}
+.tblwrap{overflow-x:auto}
+.conf{border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px;background:var(--panel-2);border:1px solid var(--line)}
+.conf.good{border-color:var(--ok)}.conf.warn{border-color:var(--warn)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.rpane#rp-tab{overflow:auto}
+.chips.row2{margin-bottom:8px}
+.sect+.sect{margin-top:14px}
+.mystery{display:flex;gap:6px;align-items:center;margin-top:8px}
+.mystery input[type=number]{width:90px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.res{font-family:var(--f-mono);font-size:12.5px;background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.7;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html" aria-label="FIZIKIFY home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="3" rx="1.5" fill="var(--ink)"/><line x1="16" y1="7" x2="23" y2="24" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23.5" cy="25" r="4.5" fill="var(--accent)"/><path d="M8 24 a10 10 0 0 0 8 3" stroke="var(--muted)" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+      FIZIKIFY
+    </a>
+    <nav class="crumb" aria-label="Current experiment"><span class="chip">Form 4</span><span>Ch 2 · Force and Motion I</span><span aria-hidden="true">›</span><b>Inertia</b></nav>
+    <div class="top-actions">
+      <button class="btn" id="btnCatalog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="txt">Experiments</span></button>
+      <button class="btn" id="btnSheetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 1.5h6l3 3v10H4z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg><span class="txt">Lab sheet</span></button>
+      <button class="btn icon" id="btnSound" aria-pressed="false" aria-label="Sound effects" title="Sound effects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndWave" d="M11.5 5.5a3.5 3.5 0 0 1 0 5" opacity=".3"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="work">
+      <div class="bench-wrap" id="benchWrap">
+        <canvas id="scene" aria-label="Inertia experiment. An oscillating inertia balance, a pulled cloth or card, or a braking bus."></canvas>
+        <div class="hud">
+          <button class="btn small primary" id="hudGo">Release</button>
+          <button class="btn small" id="hudReset">Reset</button>
+          <span class="sep"></span>
+          <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed"><button data-s="0.1">0.1×</button><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+        </div>
+        <div class="watch" aria-live="off"><span class="label">Live readout</span>
+          <div class="row"><span id="lA">t</span><b id="wA">–</b><span id="lB">n</span><b id="wB">–</b><span id="lC">T</span><b id="wC">–</b><span id="lD"></span><b id="wD"></b></div></div>
+      </div>
+
+      <div class="results">
+        <div class="rtabs" role="tablist">
+          <button role="tab" aria-selected="true" data-v="live">Live graph</button>
+          <button role="tab" aria-selected="false" data-v="tab" id="tabTable">Results table</button>
+          <button role="tab" aria-selected="false" data-v="fit" id="tabFit">T²–m graph</button>
+        </div>
+        <div class="rbody">
+          <div class="rpane" id="rp-gr" style="padding:4px 6px"><canvas id="gr" style="width:100%;height:100%;display:block"></canvas></div>
+          <div class="rpane" id="rp-tab" hidden style="padding:8px"><div class="tblwrap"><table class="tbl" id="tbl"></table></div><p class="note" id="tblNote"></p><button class="btn small" id="btnClear">Clear results</button></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="insp">Setup</button>
+        <button role="tab" aria-selected="false" data-t="read">Explain</button>
+        <button role="tab" aria-selected="false" data-t="ctrl">Controls</button>
+        <button role="tab" aria-selected="false" data-t="chal">Challenges</button>
+      </div>
+
+      <div class="tabpane" id="tp-insp">
+        <div class="sect"><h3>Experiment</h3><div class="chips" id="modes"><button data-md="balance">Inertia balance</button><button data-md="pull">Pull the sheet away</button><button data-md="bus">Braking bus</button></div></div>
+
+        <div id="sp-balance">
+          <div class="sect"><h3>Hacksaw blade and plasticine</h3>
+            <div class="field"><label for="inM">Mass of plasticine, m</label><output id="outM" class="mono"></output><input type="range" id="inM" min="20" max="200" step="10"></div>
+            <div class="field"><label for="inL">Free length of blade</label><output id="outL" class="mono"></output><input type="range" id="inL" min="15" max="30" step="1"></div>
+            <div class="chips row2" style="margin-top:8px"><button id="btnMys" aria-pressed="false">Use the mystery mass X</button></div>
+            <button class="btn primary" id="btnTime">Release and time 10 oscillations</button>
+            <p class="note">Pull the free end down and release it. The timer stops after 10 oscillations and the result is added to the table.</p>
+            <div class="mystery" id="mysBox" hidden><label for="inEst" class="note" style="margin:0">Mass of X (g)</label><input type="number" id="inEst" min="0" max="400" step="1" placeholder="g"><button class="btn small" id="btnEst">Check</button></div></div>
+        </div>
+
+        <div id="sp-pull" hidden>
+          <div class="sect"><h3>What is on the sheet?</h3><div class="chips" id="objs"><button data-ob="cloth">Plate on a tablecloth</button><button data-ob="card">Coin on a card</button></div></div>
+          <div class="sect"><h3>The pull</h3>
+            <div class="field"><label for="inV">Speed of the pull</label><output id="outV" class="mono"></output><input type="range" id="inV" min="0.1" max="5" step="0.1"></div>
+            <div class="field"><label for="inMu">Friction (μ) between sheet and object</label><output id="outMu" class="mono"></output><input type="range" id="inMu" min="0.1" max="0.6" step="0.05"></div>
+            <button class="btn primary" id="btnPull">Pull the sheet</button>
+            <div class="res" id="pullRes"></div></div>
+        </div>
+
+        <div id="sp-bus" hidden>
+          <div class="sect"><h3>The bus</h3>
+            <div class="chips row2" id="bdir"><button data-bd="brake">Brake hard</button><button data-bd="acc">Accelerate</button></div>
+            <div class="field"><label for="inAb">Size of the acceleration</label><output id="outAb" class="mono"></output><input type="range" id="inAb" min="1" max="8" step="0.5"></div>
+            <div class="field"><label for="inPm">Mass of the passenger</label><output id="outPm" class="mono"></output><input type="range" id="inPm" min="30" max="100" step="5"></div>
+            <div class="chips row2" id="belt" style="margin-top:8px"><button data-bl="off">No seat belt</button><button data-bl="on">Seat belt on</button></div>
+            <button class="btn primary" id="btnBus">Go</button>
+            <div class="res" id="busRes"></div></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tp-read" hidden>
+        <div class="sect"><h3>What is happening</h3><div class="explain" id="explain"></div></div>
+        <div class="sect"><h3>Key ideas</h3><div class="key" id="keyIdeas"></div></div>
+      </div>
+
+      <div class="tabpane" id="tp-ctrl" hidden>
+        <div class="sect"><h3>Simulation</h3><div class="actgrid"><button class="btn primary" id="cGo">Start</button><button class="btn" id="cReset">Reset</button></div></div>
+        <div class="sect"><h3>Display</h3><div class="toggles" id="toggles"></div></div>
+        <div class="sect"><h3>Keyboard</h3><p class="note"><kbd>Space</kbd> or <kbd>Enter</kbd> start · <kbd>R</kbd> reset · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose experiment</p></div>
+      </div>
+
+      <div class="tabpane" id="tp-chal" hidden>
+        <p class="note">Each challenge is checked the moment you meet the goal.</p>
+        <div id="chList" class="sect"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mCatalog" hidden role="dialog" aria-modal="true" aria-labelledby="catTitle"><div class="sheet"><header><h2 id="catTitle">Choose an experiment</h2><button class="btn" data-close>Close</button></header><p class="note">Physics KSSM, organised by chapter. Highlighted experiments are ready.</p><div class="forms" id="catForms"></div></div></div>
+
+<div class="modal" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet narrow">
+  <header><h2 id="sheetTitle">Lab sheet: Inertia</h2><button class="btn" data-close>Close</button></header>
+  <p><span class="chip">Form 4 · Chapter 2 Force and Motion I · Inertia</span></p>
+  <h3>Aim</h3><p>To investigate the relationship between the mass of an object and its inertia, using the period of oscillation of an inertia balance.</p>
+  <h3>Key ideas</h3>
+  <ul><li><b>Inertia</b> is the tendency of an object to stay at rest or keep moving at a constant velocity unless a force acts on it.</li><li>The <b>greater the mass</b>, the <b>greater the inertia</b>.</li><li>An object with greater inertia is harder to start moving, harder to stop and harder to change direction.</li><li>On an inertia balance, a larger mass oscillates more slowly, so the <b>period T</b> is longer. T² is directly proportional to m, with a small offset because the blade has inertia too.</li></ul>
+  <h3>Procedure</h3>
+  <ol><li>Choose <b>Inertia balance</b>. Set the mass of plasticine and press <b>Release and time 10 oscillations</b>.</li><li>Record the time for 10 oscillations. The table gives T = t / 10 and T².</li><li>Repeat for at least five different masses.</li><li>Open the <b>T²–m graph</b>. Describe the shape of the graph.</li><li>Use the mystery mass X: time it, then read its mass from the graph.</li></ol>
+  <h3>Everyday inertia</h3>
+  <p>Try <b>Pull the sheet away</b> and <b>Braking bus</b>. Why is a seat belt needed? Why does a very fast pull leave the plate on the table?</p>
+</div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="../assets/fizikify-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const TAU = Math.PI*2, G = 9.8;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const f1 = (v,d=1) => { const x = Math.abs(v) < 0.5*Math.pow(10,-d) ? 0 : v; return x.toFixed(d); };
+
+/* ---------- State ---------- */
+const S = { mode:'balance', speed:1, view:'live', sound:false, show:{labels:true}, activeCh:null, done:new Set(), quiz:null, explainKey:null,
+  m:100, L:20, useMys:false, mys:5*Math.round((80 + Math.random()*90)/5), rows:[],
+  bal:{tau:null, timing:false, fin:false}, ob:'cloth', V:2, mu:0.3, pull:null, ab:6, pm:70, dir:'brake', belt:'off', bus:null, hit:false };
+try { JSON.parse(localStorage.getItem('fizikify-inertia-done')||'[]').forEach(x => S.done.add(x)); } catch(e){}
+const saveDone = () => { try { localStorage.setItem('fizikify-inertia-done', JSON.stringify([...S.done])); } catch(e){} };
+
+/* ---------- Inertia balance physics ---------- */
+const M0 = 40;   // effective mass of the blade itself, g
+function balP(){ const g = S.useMys ? S.mys : S.m, k = 6*Math.pow(20/S.L, 3), me = (g + M0)/1000, w = Math.sqrt(k/me), z = 0.015, wd = w*Math.sqrt(1 - z*z);
+  return { g, k, w, z, wd, Td:TAU/wd, A:3 }; }
+const balX = (b, tau) => b.A*Math.exp(-b.z*b.w*tau)*Math.cos(b.wd*tau);
+
+/* ---------- Pull-away physics ---------- */
+const OBJ = { cloth:{D:0.5, span:2.6, name:'plate', carry:1.0}, card:{D:0.05, span:0.5, name:'coin', carry:0.2} };
+function newPull(){ return { ph:'ready', t:0, xs:0, vs:0, xo:0, vo:0, lost:false, tl:null, z:0, vz:0, res:null, hist:[], carried:false, landed:null }; }
+function stepPull(P, dt){
+  if (P.ph !== 'run') return; const o = OBJ[S.ob], n = 20, h = dt/n;
+  for (let i = 0; i < n; i++){
+    P.t += h; P.vs = Math.min(S.V, P.vs + 80*h); P.xs += P.vs*h;
+    if (!P.lost){
+      if (P.vs > P.vo + 1e-9) P.vo = Math.min(P.vs, P.vo + S.mu*G*h); else P.vo = P.vs;
+      P.xo += P.vo*h;
+      if (P.xs - P.xo >= o.D){ P.lost = true; P.tl = P.t; P.vz = 0; P.z = 0; if (S.ob === 'card'){ const tf = Math.sqrt(2*0.1/G); P.landed = P.xo + P.vo*tf; } }
+      else if (P.xs > o.carry && P.vo >= P.vs - 1e-9){ P.carried = true; }
+    } else {
+      if (S.ob === 'card' && P.z > -0.085){ P.vz -= G*h; P.z = Math.max(-0.085, P.z + P.vz*h); P.xo += P.vo*h; }
+      else if (S.ob === 'card'){ /* landed */ }
+      else { const a = Math.abs(P.vo) > 1e-4 ? -Math.sign(P.vo)*0.25*G : 0; P.vo += a*h; if (Math.abs(P.vo) < 2e-3 && a !== 0) P.vo = 0; P.xo += P.vo*h; }
+    }
+    if (P.carried && P.xs > o.carry + 0.3){ P.ph = 'done'; P.res = {carried:true}; break; }
+    if (P.lost && ((S.ob === 'cloth' && P.vo === 0) || (S.ob === 'card' && P.z <= -0.085 + 1e-9))){ P.ph = 'done'; P.res = {carried:false, moved:P.xo, ok: S.ob === 'cloth' ? Math.abs(P.xo) <= 0.05 : Math.abs(P.landed) < 0.025}; break; }
+  }
+  P.hist.push({t:P.t, vs:P.vs, vo:P.vo}); if (P.hist.length > 400) P.hist.shift();
+}
+
+/* ---------- Bus physics ---------- */
+const V0 = 20, GAP = 0.8;
+function newBus(){ return { ph:'ready', t:0, vb:V0, x:0, r:0, hit:false, hitV:0, hist:[], vp:V0, rv:0 }; }
+function stepBus(B, dt){
+  if (B.ph !== 'run') return; const a = S.dir === 'brake' ? -S.ab : S.ab, n = 10, h = dt/n;
+  for (let i = 0; i < n; i++){ B.t += h;
+    const tEnd = S.dir === 'brake' ? V0/S.ab : 3; let ab = B.t <= tEnd ? a : 0; if (S.dir === 'brake' && B.vb <= 0) ab = 0;
+    B.vb = Math.max(0, B.vb + ab*h); B.x += B.vb*h;
+    if (S.belt === 'off' && ab !== 0 && !B.hit){ B.rv += -ab*h; B.r += B.rv*h; const lim = ab < 0 ? GAP : -GAP;
+      if ((ab < 0 && B.r >= GAP) || (ab > 0 && B.r <= -GAP)){ B.r = lim; B.hit = true; B.hitV = Math.abs(B.rv); B.rv = 0; } }
+    if (S.belt === 'on'){ B.r = 0; B.rv = 0; }
+    if (B.t > (S.dir === 'brake' ? V0/S.ab : 3) + 1.5) { B.ph = 'done'; break; } }
+  B.vp = B.vb + B.rv; B.hist.push({t:B.t, vs:B.vb, vo:B.vb + B.rv}); if (B.hist.length > 400) B.hist.shift();
+}
+S.pull = newPull(); S.bus = newBus();
+
+/* ---------- Canvas helpers ---------- */
+let TK = {};
+function readTokens(){ const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  ['--panel','--panel-2','--ink','--muted','--line','--accent','--accent-soft','--wall','--wall-2','--wood-top','--wood-front','--steel','--steel-hi','--vel','--weight','--tension','--ok','--warn'].forEach(n => TK[n.slice(2)] = v(n));
+  TK.fmono = v('--f-mono'); TK.fbody = v('--f-body'); }
+function sizeCanvas(cv, c){ const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = Math.max(1, Math.round(r.width*d)); cv.height = Math.max(1, Math.round(r.height*d)); c.setTransform(d,0,0,d,0,0); return [r.width, r.height]; }
+function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function tagc(c, R, txt, x, y, col, align='left'){
+  c.font = `600 11px ${TK.fmono}`; c.textBaseline = 'middle'; const w = c.measureText(txt).width + 10;
+  let bx = align==='right' ? x-w : align==='center' ? x-w/2 : x; bx = clamp(bx, R.x+2, Math.max(R.x+2, R.x+R.w-w-2)); y = clamp(y, R.y+10, R.y+R.h-10);
+  c.fillStyle = TK.panel; c.globalAlpha = .92; rrect(c, bx, y-9, w, 18, 5); c.fill(); c.globalAlpha = 1; c.fillStyle = col; c.textAlign = 'left'; c.fillText(txt, bx+5, y+0.5);
+}
+function arrowc(c,x1,y1,x2,y2,col){ const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<3) return; const a=Math.atan2(dy,dx), hd=Math.min(9,len*.45);
+  c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2.4; c.lineCap='round'; c.setLineDash([]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-hd*.8*Math.cos(a), y2-hd*.8*Math.sin(a)); c.stroke();
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-hd*Math.cos(a-.42), y2-hd*Math.sin(a-.42)); c.lineTo(x2-hd*Math.cos(a+.42), y2-hd*Math.sin(a+.42)); c.closePath(); c.fill(); }
+
+
+/* ---------- Scene ---------- */
+const scn = $('#scene'), sc = scn.getContext('2d'); let SW = 600, SH = 300;
+function sky(c, W, H, gy){ const g = c.createLinearGradient(0,0,0,gy); g.addColorStop(0, TK.wall); g.addColorStop(1, TK['wall-2']); c.fillStyle = g; c.fillRect(0,0,W,gy); }
+function drawBalance(c, W, H){
+  const b = balP(), gy = H*0.78; sky(c, W, H, gy); const px = clamp(W*0.5/(S.L + 4), 6, 18), x0 = W*0.28, by = H*0.4;
+  // bench and clamp
+  c.fillStyle = TK['wood-top']; c.fillRect(0, gy, W, H-gy); c.fillStyle = TK['wood-front']; c.fillRect(0, gy, W, 6);
+  c.fillStyle = TK.steel; c.fillRect(x0-34, by+18, 34, gy-by-18); c.fillStyle = TK['steel-hi']; c.fillRect(x0-34, by+18, 4, gy-by-18);
+  c.fillStyle = '#6b7683'; rrect(c, x0-40, by-12, 52, 30, 4); c.fill(); c.fillStyle = '#4a5260'; rrect(c, x0-8, by-26, 14, 20, 3); c.fill();
+  // oscillation
+  const tau = S.bal.tau, x = tau == null ? 0 : balX(b, tau), tipY = by + x*px;
+  const L = S.L*px; c.strokeStyle = '#9aa6b4'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath();
+  for (let i = 0; i <= 24; i++){ const u = i/24, yy = by + x*px*(3*u*u - u*u*u)/2; (i ? c.lineTo(x0 + u*L, yy) : c.moveTo(x0, yy)); } c.stroke();
+  c.strokeStyle = '#5a6572'; c.lineWidth = 1; c.beginPath(); for (let i = 0; i <= 24; i++){ const u = i/24, yy = by + 2 + x*px*(3*u*u - u*u*u)/2; (i ? c.lineTo(x0 + u*L, yy) : c.moveTo(x0, yy)); } c.stroke();
+  // equilibrium line and ruler
+  c.setLineDash([5,4]); c.strokeStyle = TK.muted; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, by); c.lineTo(x0 + L + 60, by); c.stroke(); c.setLineDash([]);
+  const rx = x0 + L + 56; c.strokeStyle = TK.muted; c.beginPath(); c.moveTo(rx, by - 5*px); c.lineTo(rx, by + 5*px); c.stroke(); c.font = `10px ${TK.fmono}`; c.fillStyle = TK.muted; c.textAlign = 'left'; c.textBaseline = 'middle';
+  for (let k = -5; k <= 5; k++){ c.beginPath(); c.moveTo(rx, by + k*px); c.lineTo(rx + (k%5 === 0 ? 9 : 5), by + k*px); c.stroke(); if (k%5 === 0) c.fillText((k === 0 ? '0' : Math.abs(k)+' cm'), rx + 12, by + k*px); }
+  // bob
+  const mg = b.g, r = clamp(8 + mg*0.06, 9, 22), mys = S.useMys; c.fillStyle = mys ? '#8e6bd1' : '#d9a066'; c.beginPath(); c.arc(x0 + L, tipY - 2, r, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(x0 + L - r*.3, tipY - 2 - r*.3, r*.35, 0, TAU); c.fill();
+  c.fillStyle = TK.ink; c.font = `600 11px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = 'bottom'; if (S.show.labels) c.fillText(mys ? 'X  (mass unknown)' : `${mg} g`, x0 + L, tipY - r - 8);
+  c.fillStyle = TK.muted; c.font = `600 10px ${TK.fmono}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('hacksaw blade, free length ' + S.L + ' cm', x0, by + 40);
+  if (S.bal.timing || S.bal.fin){ c.textAlign = 'center'; c.fillStyle = TK.accent; c.font = `700 22px ${TK.fmono}`; c.textBaseline = 'middle'; const n = Math.min(10, Math.floor((tau||0)/b.Td)); c.fillText(`${n} / 10`, W/2, H*0.16); }
+  if (S.bal.tau == null){ tagc(c, {x:0,y:0,w:W,h:H}, 'Press Release: the blade is pulled down 3 cm and let go', W/2, H*0.16, TK.muted, 'center'); }
+}
+function drawPull(c, W, H){
+  const P = S.pull, o = OBJ[S.ob], mpx = W/o.span, gy = H*0.62; sky(c, W, H, gy); const X = x => W*0.42 + x*mpx, card = S.ob === 'card';
+  c.fillStyle = TK['wood-top']; c.fillRect(0, gy, W, H*0.2); c.fillStyle = TK['wood-front']; c.fillRect(0, gy, W, 6); c.fillStyle = '#6a5a48'; c.fillRect(0, gy+H*0.2, W, H); c.fillStyle = TK.wall; c.globalAlpha = .0; c.fillRect(0,0,0,0); c.globalAlpha = 1;
+  const xe = card ? 99 : 0.9, sh = card ? 0.006 : 0.012;
+  if (card){ const gw = 0.07, gh = 0.09; c.strokeStyle = '#6ec1e4'; c.lineWidth = 3; c.fillStyle = 'rgba(180,225,245,.35)'; c.beginPath(); c.moveTo(X(-gw/2), gy - gh*mpx); c.lineTo(X(-gw/2 + 0.004), gy - 0.003*mpx); c.lineTo(X(gw/2 - 0.004), gy - 0.003*mpx); c.lineTo(X(gw/2), gy - gh*mpx); c.fill(); c.stroke(); }
+  // sheet
+  const xl = -o.D + P.xs, xr = (card ? 0.05 : 0.5) + P.xs, sy = card ? gy - 0.09*mpx - sh*mpx : gy - sh*mpx;
+  if (card){ c.fillStyle = '#f2e6c9'; c.fillRect(X(xl), sy, (xr-xl)*mpx, sh*mpx); c.strokeStyle = '#a89868'; c.strokeRect(X(xl), sy, (xr-xl)*mpx, sh*mpx); }
+  else { const xt = Math.min(xr, xe); c.fillStyle = '#c0453a'; if (xt > xl) c.fillRect(X(xl), sy, (xt-xl)*mpx, sh*mpx);
+    c.fillStyle = '#e9e1d0'; for (let k = 0; k < 14; k++){ const a = xl + k*0.1; if (a+0.05 < xt) c.fillRect(X(Math.max(a,xl)), sy, 0.05*mpx, sh*mpx); }
+    if (xr > xe){ const len = (xr - xe)*mpx; c.fillStyle = '#c0453a'; c.fillRect(X(xe) - 2, sy, 6, Math.min(len, gy + H*0.18 - sy)); } c.fillStyle = '#5a4a3a'; c.fillRect(X(xe)+4, gy, 8, H*0.2); }
+  // object
+  const xo = P.xo;
+  if (card){ const cy = sy - 0.006*mpx + (P.lost ? -P.z*mpx*0 : 0), zy = P.lost ? (gy - 0.09*mpx - sh*mpx*0) - (-P.z)*0 : 0; const topY = P.lost ? sy + (-P.z)*mpx - 0.006*mpx + 0 : cy; const yy = P.lost ? sy - 0.006*mpx - P.z*mpx : sy - 0.006*mpx; c.fillStyle = '#d4a63a'; rrect(c, X(xo) - 0.012*mpx, yy, 0.024*mpx, 0.006*mpx, 2); c.fill(); c.strokeStyle = '#8a6d1f'; c.stroke(); }
+  else { const pw = 0.26, ph = 0.025, cx = X(xo); c.fillStyle = '#f5f5f5'; c.strokeStyle = '#9aa6b4'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(cx - pw/2*mpx, sy - ph*mpx); c.lineTo(cx + pw/2*mpx, sy - ph*mpx); c.lineTo(cx + 0.09*mpx, sy); c.lineTo(cx - 0.09*mpx, sy); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#7fb6e6'; rrect(c, cx - 0.045*mpx, sy - ph*mpx - 0.09*mpx, 0.09*mpx, 0.09*mpx, 3); c.fill(); c.strokeStyle = '#4b84b8'; c.stroke(); }
+  // hand and arrows
+  const hx = X(xr) + 10, hy = card ? sy : sy - 6; if (P.ph === 'ready' || P.ph === 'run'){ if (card || xr <= xe){ c.fillStyle = '#e0ac84'; rrect(c, hx, hy - 8, 26, 16, 7); c.fill(); } }
+  const R = {x:0,y:0,w:W,h:H}; if (S.show.labels){ const ay = H*0.18;
+    arrowc(c, W*0.5, ay, W*0.5 + clamp(P.vs*30, -W*.4, W*.4), ay, TK.tension); tagc(c, R, `sheet  v = ${f1(P.vs)} m/s`, W*0.5, ay - 14, TK.tension, 'left');
+    const ay2 = ay + 44; arrowc(c, W*0.5, ay2, W*0.5 + clamp(P.vo*30, -W*.4, W*.4), ay2, TK.weight); tagc(c, R, `${o.name}  v = ${f1(P.vo, 2)} m/s`, W*0.5, ay2 + 14, TK.weight, 'left'); }
+  if (P.ph === 'ready') tagc(c, R, 'Set the speed of the pull and press Pull', W/2, H*0.1, TK.muted, 'center');
+  if (P.ph === 'done'){ const r = P.res; const txt = r.carried ? `The ${o.name} was dragged along with the sheet` : card ? (r.ok ? 'The coin drops straight into the glass' : 'The coin missed the glass') : (r.ok ? `The plate stays almost in place (${f1(r.moved*100)} cm)` : `The plate was dragged ${f1(r.moved*100)} cm`); tagc(c, R, txt, W/2, H*0.1, r.ok ? TK.ok : TK.warn, 'center'); }
+}
+function drawBus(c, W, H){
+  const B = S.bus, gy = H*0.72; sky(c, W, H, gy); const mpx = W/16;
+  c.fillStyle = '#4a5260'; c.fillRect(0, gy, W, H*0.18); c.fillStyle = TK['wood-top']; c.fillRect(0, gy + H*0.18, W, H);
+  c.fillStyle = '#e8d96a'; for (let m = Math.floor((B.x - 10)/4)*4; m < B.x + 10; m += 4){ const x = W*0.5 + (m - B.x)*mpx; c.fillRect(x, gy + H*0.09 - 1.5, 2*mpx, 3); }
+  // hills
+  c.fillStyle = TK['panel-2']; c.globalAlpha = .7; c.beginPath(); c.moveTo(0, gy); for (let x = 0; x <= W; x += 12) c.lineTo(x, gy - 30 - Math.sin((x + B.x*mpx*0.1)/70)*12); c.lineTo(W, gy); c.fill(); c.globalAlpha = 1;
+  const bw = 8*mpx, bh = 2.6*mpx, bx = W*0.5 - bw/2, by = gy - 0.5*mpx - bh + H*0.09 + 6; // body
+  c.fillStyle = '#f2a73b'; rrect(c, bx, by, bw, bh, 10); c.fill(); c.fillStyle = '#d98f26'; c.fillRect(bx, by + bh*0.72, bw, bh*0.08);
+  c.fillStyle = '#bfe3f5'; for (let k = 0; k < 4; k++){ rrect(c, bx + 0.5*mpx + k*1.6*mpx, by + 0.3*mpx, 1.3*mpx, 1.0*mpx, 4); c.fill(); } rrect(c, bx + bw - 1.3*mpx, by + 0.3*mpx, 1.0*mpx, 1.4*mpx, 4); c.fill();
+  [1.4, 6.0].forEach(wx => { c.fillStyle = '#222'; c.beginPath(); c.arc(bx + wx*mpx, by + bh, 0.45*mpx, 0, TAU); c.fill(); c.fillStyle = '#bbb'; c.beginPath(); c.arc(bx + wx*mpx, by + bh, 0.2*mpx, 0, TAU); c.fill(); });
+  // seats
+  const floor = by + bh*0.72, px0 = bx + 4.2*mpx, sx = px0 + 0.45*mpx + GAP*mpx; c.fillStyle = '#4b84b8'; rrect(c, sx, floor - 1.0*mpx, 0.5*mpx, 1.0*mpx, 4); c.fill(); rrect(c, sx, floor - 0.45*mpx, 1.0*mpx, 0.12*mpx, 3); c.fill();
+  const bsx = px0 - 0.45*mpx - GAP*mpx - 0.5*mpx; c.fillRect(bsx, floor - 1.0*mpx, 0.5*mpx, 1.0*mpx);
+  // passenger
+  const lean = clamp(B.r/GAP, -1, 1)*0.5, cx = px0 + B.r*mpx*0.6, hy = floor - 1.8*mpx; c.save(); c.translate(cx, floor); c.rotate(lean); c.strokeStyle = '#30343b'; c.lineWidth = 4; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-3, 0); c.lineTo(0, -0.8*mpx); c.lineTo(3, 0); c.moveTo(0, -0.8*mpx); c.lineTo(0, -1.45*mpx); c.stroke(); c.fillStyle = '#e0ac84'; c.beginPath(); c.arc(0, -1.7*mpx, 0.28*mpx, 0, TAU); c.fill();
+  c.strokeStyle = '#30343b'; c.beginPath(); c.moveTo(0, -1.3*mpx); c.lineTo(0.5*mpx, -0.9*mpx); c.stroke();
+  if (S.belt === 'on'){ c.strokeStyle = '#ff8f1f'; c.lineWidth = 3; c.beginPath(); c.moveTo(-0.22*mpx, -1.45*mpx); c.lineTo(0.12*mpx, -0.8*mpx); c.stroke(); } c.restore();
+  const R = {x:0,y:0,w:W,h:H};
+  if (S.show.labels){ const ay = H*0.18; arrowc(c, W*0.5, ay, W*0.5 + clamp(B.vb*8, -W*.4, W*.4), ay, TK.tension); tagc(c, R, `bus  v = ${f1(B.vb)} m/s`, W*0.5, ay - 14, TK.tension, 'left');
+    if (B.ph === 'run' && Math.abs(B.rv) > .01){ const ay2 = ay + 44; arrowc(c, W*0.5, ay2, W*0.5 + clamp(B.rv*40, -W*.3, W*.3), ay2, TK.weight); tagc(c, R, `passenger relative to bus  ${f1(B.rv,2)} m/s`, W*0.5, ay2 + 14, TK.weight, 'left'); } }
+  if (B.hit){ c.strokeStyle = '#ffb703'; c.lineWidth = 3; for (let i = 0; i < 8; i++){ const an = i/8*TAU; c.beginPath(); c.moveTo(cx + 0.4*mpx + Math.cos(an)*10, floor - 1.4*mpx + Math.sin(an)*10); c.lineTo(cx + 0.4*mpx + Math.cos(an)*20, floor - 1.4*mpx + Math.sin(an)*20); c.stroke(); } tagc(c, R, `Passenger hits the seat at ${f1(B.hitV)} m/s (${f1(B.hitV*3.6,0)} km/h)`, W/2, H*0.1, TK.warn, 'center'); }
+  else if (B.ph === 'ready') tagc(c, R, 'Choose braking or accelerating, then press Go', W/2, H*0.1, TK.muted, 'center');
+  else if (S.belt === 'on' && B.ph !== 'ready') tagc(c, R, `The seat belt supplies the force: F = ma = ${f1(S.pm*S.ab,0)} N`, W/2, H*0.1, TK.ok, 'center');
+}
+function drawScene(){ const c = sc; c.clearRect(0,0,SW,SH); if (S.mode === 'balance') drawBalance(c, SW, SH); else if (S.mode === 'pull') drawPull(c, SW, SH); else drawBus(c, SW, SH); }
+
+/* ---------- Graphs ---------- */
+const gr = $('#gr'), gc = gr.getContext('2d'); let GW = 600, GH = 260;
+function axes(c, R, pad, xr, yr, xl, yl, title, xs, ys){
+  const X = x => R.x + pad.l + (x - xr[0])/(xr[1] - xr[0])*(R.w - pad.l - pad.r), Y = y => R.y + R.h - pad.b - (y - yr[0])/(yr[1] - yr[0])*(R.h - pad.t - pad.b);
+  c.lineWidth = 1; c.font = `10px ${TK.fmono}`;
+  for (let v = Math.ceil(yr[0]/ys - 1e-9)*ys; v <= yr[1] + 1e-9; v += ys){ const y = Math.round(Y(v)) + .5; c.strokeStyle = Math.abs(v) < 1e-9 ? TK.muted : TK.line; c.beginPath(); c.moveTo(R.x+pad.l, y); c.lineTo(R.x+R.w-pad.r, y); c.stroke(); c.fillStyle = TK.muted; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(+v.toFixed(2)), R.x+pad.l-5, y); }
+  for (let v = Math.ceil(xr[0]/xs - 1e-9)*xs; v <= xr[1] + 1e-9; v += xs){ const x = Math.round(X(v)) + .5; c.strokeStyle = TK.line; c.beginPath(); c.moveTo(x, R.y+pad.t); c.lineTo(x, R.y+R.h-pad.b); c.stroke(); c.fillStyle = TK.muted; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(+v.toFixed(2)), x, R.y+R.h-pad.b+4); }
+  c.fillStyle = TK.ink; c.font = `600 12px ${TK.fmono}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(title, R.x+pad.l+2, R.y+5);
+  c.fillStyle = TK.muted; c.font = `10.5px ${TK.fmono}`; c.textAlign = 'right'; c.fillText(xl, R.x+R.w-pad.r, R.y+R.h-pad.b-14); c.textAlign = 'left'; c.fillText(yl, R.x+4, R.y+pad.t-14);
+  return {X, Y};
+}
+function legend(c, R, items, y){ c.font = `600 11px ${TK.fbody}`; c.textAlign = 'left'; c.textBaseline = 'top'; let tw = 0; items.forEach(([t]) => tw += 24 + c.measureText(t).width + 12); let x = Math.max(R.x + 52, R.x + R.w - 14 - tw); items.forEach(([t,col]) => { c.fillStyle = col; c.fillRect(x, y+5, 12, 4); c.fillStyle = TK.ink; c.fillText(t, x+16, y); x += 24 + c.measureText(t).width + 12; }); }
+function liveGraph(c, R){
+  const pad = {l:46, r:14, t:36, b:26};
+  if (S.mode === 'balance'){ const b = balP(), T10 = 10*b.Td, tau = S.bal.tau, tmax = T10*1.05, {X, Y} = axes(c, R, pad, [0, tmax], [-3.5, 3.5], 't / s', 'x / cm', 'Displacement of the free end', niceStep(tmax, 6), 1);
+    c.save(); c.beginPath(); c.rect(R.x, R.y, R.w, R.h); c.clip(); for (let k = 1; k <= 10; k++){ c.strokeStyle = TK.muted; c.setLineDash([2,3]); c.beginPath(); c.moveTo(X(k*b.Td), R.y+pad.t); c.lineTo(X(k*b.Td), R.y+R.h-pad.b); c.stroke(); c.setLineDash([]); c.fillStyle = TK.muted; c.font = `10px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = 'bottom'; if (k % 2 === 0 || R.w > 500) c.fillText(k, X(k*b.Td), R.y+pad.t-1); }
+    const path = (t1) => { c.beginPath(); for (let i = 0; i <= 400; i++){ const t = Math.min(t1, tmax)*i/400, y = balX(b, t); i ? c.lineTo(X(t), Y(y)) : c.moveTo(X(t), Y(y)); } };
+    c.lineWidth = 2.4; c.strokeStyle = TK.accent; c.globalAlpha = .3; path(tmax); c.stroke(); c.globalAlpha = 1; if (tau != null){ path(Math.min(tau, tmax)); c.stroke(); c.fillStyle = TK.accent; c.beginPath(); c.arc(X(Math.min(tau,tmax)), Y(balX(b, Math.min(tau, tmax))), 5, 0, TAU); c.fill(); }
+    c.fillStyle = TK.muted; c.font = `10.5px ${TK.fmono}`; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(`T = ${f1(b.Td,2)} s`, R.x+R.w-pad.r, R.y+6); c.restore(); return; }
+  const H = (S.mode === 'pull' ? S.pull : S.bus).hist, ymax = S.mode === 'pull' ? S.V*1.15 : Math.max(V0, V0 + (S.dir === 'acc' ? S.ab*3 : 0))*1.1, ymin = 0;
+  const tmax = S.mode === 'pull' ? Math.max(0.5, (S.pull.t||0)*1.15 + 0.1) : (S.dir === 'brake' ? V0/S.ab + 2 : 4.5), {X, Y} = axes(c, R, pad, [0, tmax], [ymin, ymax], 't / s', 'v / m s⁻¹', 'Velocity–time graph', niceStep(tmax, 6), niceStep(ymax, 4));
+  const A = S.mode === 'pull' ? 'Sheet' : 'Bus', Bn = S.mode === 'pull' ? (S.ob === 'card' ? 'Coin' : 'Plate') : 'Passenger'; legend(c, R, [[A, TK.tension], [Bn, TK.weight]], R.w < 520 ? R.y+20 : R.y+6);
+  c.save(); c.beginPath(); c.rect(R.x+pad.l, R.y, R.w, R.h); c.clip(); c.lineWidth = 2.6; c.lineJoin = 'round';
+  [['vs', TK.tension], ['vo', TK.weight]].forEach(([k, col]) => { c.strokeStyle = col; c.beginPath(); H.forEach((h,i) => { const x = X(h.t), y = Y(h[k] + (k === 'vo' && S.mode === 'pull' ? 0 : 0)); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.stroke(); }); c.restore();
+}
+function fitData(){ const pts = S.rows.filter(r => !r.mys), mp = new Set(pts.map(r => r.g)); let fit = null;
+  if (mp.size >= 2){ const n = pts.length, sx = pts.reduce((a,r) => a + r.g, 0), sy = pts.reduce((a,r) => a + r.T2, 0), sxx = pts.reduce((a,r) => a + r.g*r.g, 0), sxy = pts.reduce((a,r) => a + r.g*r.T2, 0), d = n*sxx - sx*sx; if (Math.abs(d) > 1e-9){ const m = (n*sxy - sx*sy)/d; fit = {m, c:(sy - m*sx)/n}; } }
+  return {pts, fit}; }
+function fitGraph(c, R){
+  const {pts, fit} = fitData(), mys = S.rows.filter(r => r.mys), pad = {l:50, r:14, t:36, b:28}; let ymax = 1; S.rows.forEach(r => ymax = Math.max(ymax, r.T2)); ymax = Math.max(ymax*1.15, 1);
+  const {X, Y} = axes(c, R, pad, [0, 220], [0, ymax], 'm / g', 'T² / s²', 'T²–m graph', 50, niceStep(ymax, 5));
+  c.save(); c.beginPath(); c.rect(R.x, R.y, R.w, R.h); c.clip();
+  if (fit){ c.strokeStyle = TK.accent; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), Y(fit.c)); c.lineTo(X(220), Y(fit.m*220 + fit.c)); c.stroke();
+    mys.forEach(r => { const mx = (r.T2 - fit.c)/fit.m; c.strokeStyle = '#8e6bd1'; c.lineWidth = 1.5; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(0), Y(r.T2)); c.lineTo(X(mx), Y(r.T2)); c.lineTo(X(mx), Y(0)); c.stroke(); c.setLineDash([]); c.fillStyle = '#8e6bd1'; c.font = `600 11px ${TK.fmono}`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillText('X: T² = ' + f1(r.T2, 2), X(2) + 4, Y(r.T2) - 3); }); }
+  pts.forEach(r => { c.fillStyle = TK.ink; c.strokeStyle = TK.panel; c.lineWidth = 2; c.beginPath(); c.arc(X(r.g), Y(r.T2), 5, 0, TAU); c.fill(); c.stroke(); });
+  if (!pts.length){ c.fillStyle = TK.muted; c.font = `13px ${TK.fbody}`; c.textAlign = 'center'; c.fillText('Time 10 oscillations for several masses to plot points', R.x + R.w/2, R.y + R.h/2); }
+  else if (fit) { c.fillStyle = TK.muted; c.font = `10.5px ${TK.fmono}`; c.textAlign = 'right'; c.textBaseline = 'top'; c.fillText(`best fit: T² = ${(fit.m*1000).toFixed(2)}×10⁻³ m + ${fit.c.toFixed(2)}`, R.x+R.w-pad.r, R.y+6); }
+  c.restore();
+}
+function drawGraphs(){ if (S.view === 'tab') return; const c = gc, R = {x:0,y:0,w:GW,h:GH}; c.clearRect(0,0,GW,GH); if (S.view === 'fit' && S.mode === 'balance') fitGraph(c, R); else liveGraph(c, R); }
+function renderTable(){
+  $('#tbl').innerHTML = '<thead><tr><th>m / g</th><th>10 T / s</th><th>T / s</th><th>T² / s²</th></tr></thead><tbody>' + (S.rows.length ? S.rows.map(r => `<tr><td>${r.mys ? 'X (?)' : r.g}</td><td>${r.t10.toFixed(2)}</td><td>${r.T.toFixed(3)}</td><td>${r.T2.toFixed(3)}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted)">No results yet</td></tr>') + '</tbody>';
+  $('#tblNote').textContent = S.rows.length ? 'T = (time for 10 oscillations) / 10. The graph of T² against m is a straight line that does not pass through the origin: the blade has inertia too.' : 'Press Release and time 10 oscillations.';
+}
+
+/* ---------- Explain ---------- */
+function predictPull(){ const P = newPull(); P.ph = 'run'; for (let i = 0; i < 600 && P.ph === 'run'; i++) stepPull(P, 0.02); return P; }
+const KEY = {
+  balance:[['Inertia','is the tendency of an object to resist a change in its motion.'],['Greater mass','means greater inertia, so the blade oscillates more slowly (longer period).'],['T² ∝ (m + m₀)','The graph is a straight line that does not pass through the origin: the blade has inertia too.'],['To find an unknown mass','measure its T, then read the mass from the T²–m graph.']],
+  pull:[['Inertia','The sheet is pulled so quickly that friction has almost no time to move the object.'],['A fast pull','The object barely moves: it stays almost at rest.'],['A slow pull','Friction has time to speed the object up, so it is dragged along.'],['Smoother sheet','a smaller μ, so a smaller friction force, so less movement.']],
+  bus:[['Inertia','The passenger tends to keep moving at the original velocity when the bus brakes.'],['Seat belt','supplies the force that slows the passenger down with the bus: F = ma.'],['Greater mass','means greater inertia, so a larger belt force is needed.'],['Faster braking','means a larger acceleration and a harder impact.']]
+};
+function explainHTML(){
+  if (S.mode === 'balance'){ const b = balP(), T = b.Td, T2 = T*T;
+    return `<p><b>The inertia balance.</b> A hacksaw blade clamped at one end carries a lump of plasticine. When the free end is pulled aside and released, it oscillates. The more massive the lump, the harder it is to change its motion, so the oscillation is slower.</p>
+    <div class="calc">m = ${S.useMys ? '?' : b.g + ' g'}<br>T = time for 10 oscillations / 10<br>T = ${f1(T,3)} s<br>T² = ${f1(T2,3)} s²</div>
+    <p>Use at least five masses. The graph of T² against m is a <b>straight line</b>, so T² is directly proportional to the total mass that is oscillating (plasticine and blade). A greater mass gives a greater inertia.</p>`; }
+  if (S.mode === 'pull'){ const P = predictPull(), o = OBJ[S.ob], r = P.res || {}, card = S.ob === 'card';
+    let h = `<p><b>${card ? 'Coin on a card' : 'Plate on a tablecloth'}.</b> The sheet is pulled out from under the ${o.name}. Friction between them acts only while they are in contact, and the ${o.name} has inertia: it resists being moved.</p>`;
+    if (r.carried) h += `<div class="calc">pull speed = ${f1(S.V)} m/s<br>friction a = μg = ${f1(S.mu)} × 9.8 = ${f1(S.mu*G)} m/s²<br>The ${o.name} reaches the speed of the sheet before the sheet slides out.</div><p>A <b>slow pull</b>: friction has time to speed up the ${o.name}, so it is dragged along with the sheet.</p>`;
+    else h += `<div class="calc">pull speed = ${f1(S.V)} m/s<br>friction a = μg = ${f1(S.mu)} × 9.8 = ${f1(S.mu*G)} m/s²<br>time in contact ≈ ${f1(P.tl, 3)} s<br>speed gained ≈ ${f1(P.vo, 2)} m/s<br>${card ? `lands ${f1(Math.abs(P.landed)*100)} cm from the centre` : `${o.name} moves ${f1(Math.abs(r.moved||0)*100)} cm`}</div><p>A <b>fast pull</b> gives friction very little time, so the ${o.name} hardly moves: its inertia keeps it almost at rest.</p>`;
+    return h; }
+  const a = S.ab, F = S.pm*a, v = Math.sqrt(2*a*GAP);
+  return `<p><b>${S.dir === 'brake' ? 'Braking' : 'Accelerating'} bus.</b> ${S.dir === 'brake' ? 'The bus slows down, but the passenger tends to keep moving forward at the original velocity.' : 'The bus speeds up, but the passenger tends to stay at the old velocity and is thrown backwards relative to the bus.'}</p>
+  <div class="calc">a = ${f1(a)} m/s²<br>Force needed to stop the passenger<br>F = ma = ${S.pm} × ${f1(a)} = <b>${f1(F,0)} N</b><br><br>Without a belt the passenger moves ${GAP} m relative to the bus:<br>v² = 2as, v = √(2 × ${f1(a)} × ${GAP}) = <b>${f1(v)} m/s</b> (${f1(v*3.6,0)} km/h)</div><p>A <b>seat belt</b> provides this force over a longer distance and time, so the passenger slows down with the bus.</p>`;
+}
+function renderExplain(){ const key = JSON.stringify([S.mode, S.m, S.L, S.useMys, S.ob, S.V, S.mu, S.ab, S.pm, S.dir, S.belt, S.pull.res && S.pull.res.carried]); if (S.explainKey === key) return; S.explainKey = key;
+  $('#explain').innerHTML = explainHTML(); $('#keyIdeas').innerHTML = KEY[S.mode].map(([a,b]) => `<div><b>${a}</b> ${b}</div>`).join(''); }
+/* ---------- Toasts, tabs, modals, catalog ---------- */
+function toast(msg, win){ const t = document.createElement('div'); t.className = 'toast'+(win?' win':''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(), win?6000:3800); while ($('#toasts').children.length>3) $('#toasts').firstChild.remove(); }
+function showTab(k){ document.querySelectorAll('.tabs [data-t]').forEach(x => { const on = x.dataset.t === k; x.setAttribute('aria-selected', on); $('#tp-'+x.dataset.t).hidden = !on; }); S.explainKey = null; }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
+FZ.renderCatalog($('#catForms'), '../', 'inertia');
+function openModal(m){ m.hidden = false; m.querySelector('[data-close]').focus(); }
+function closeModal(m){ m.hidden = true; }
+$('#btnCatalog').onclick = () => openModal($('#mCatalog'));
+$('#btnSheetBtn').onclick = () => openModal($('#mSheet'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
+
+/* ---------- Display toggles + sound ---------- */
+const TOGS = [['labels','Labels and arrows']];
+$('#toggles').innerHTML = TOGS.map(([k,l]) => `<div class="tog"><span class="lbl"><label for="tg-${k}">${l}</label></span><span class="switch"><input type="checkbox" id="tg-${k}" data-k="${k}" checked><span></span></span></div>`).join('')
+  + `<div class="tog"><span class="lbl"><label for="tg-sound">Sound effects</label></span><span class="switch"><input type="checkbox" id="tg-sound"><span></span></span></div>`;
+$('#toggles').onchange = e => { const k = e.target.dataset.k; if (k) S.show[k] = e.target.checked; else if (e.target.id === 'tg-sound') setSound(e.target.checked); };
+let AC = null, eng = null;
+function tone(f,d,type='sine',vol=.08,when=0){ const t = AC.currentTime+when, o = AC.createOscillator(), g = AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
+function snd(k){ if (!S.sound || !AC) return; if (k==='click') tone(620,.05,'triangle',.06); else if (k==='win'){ tone(660,.18,'sine',.08); tone(880,.18,'sine',.08,.12); tone(1320,.3,'sine',.07,.24); } else if (k==='no') tone(220,.2,'sawtooth',.04); else if (k==='tick') tone(1200,.03,'square',.025); else if (k==='hit') tone(150,.15,'square',.07); }
+function setSound(on){ S.sound = on; if (on && !AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ S.sound = false; } }
+  if (S.sound && AC){ AC.resume && AC.resume(); if (!eng){ const o = AC.createOscillator(), g = AC.createGain(); o.type='sawtooth'; o.frequency.value=60; g.gain.value=0; o.connect(g).connect(AC.destination); o.start(); eng = {o,g}; } }
+  if (eng && !S.sound) eng.g.gain.value = 0;
+  $('#sndWave').setAttribute('opacity', S.sound?1:.3); $('#btnSound').setAttribute('aria-pressed', S.sound); $('#tg-sound').checked = S.sound; }
+$('#btnSound').onclick = () => setSound(!S.sound);
+
+
+/* ---------- Modes, inputs, actions ---------- */
+function setView(v){ if (S.mode !== 'balance') v = 'live'; S.view = v; document.querySelectorAll('.rtabs [data-v]').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v)); $('#rp-gr').hidden = v === 'tab'; $('#rp-tab').hidden = v !== 'tab'; if (v === 'tab') renderTable(); sizeGraph(); }
+document.querySelector('.rtabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
+const LAB = { balance:['t','oscillations','last T',''], pull:['t','sheet v','object v','object moved'], bus:['t','bus v','passenger v','belt force'] }, GO = { balance:'Release', pull:'Pull', bus:'Go' };
+function resetSim(){ S.bal = {tau:null, timing:false, fin:false, lastN:0}; S.pull = newPull(); S.bus = newBus(); S.hit = false; updateGoLabels(); }
+function updateGoLabels(){ const t = S.mode === 'balance' ? 'Release' : S.mode === 'pull' ? 'Pull' : 'Go'; $('#hudGo').textContent = t; $('#cGo').textContent = t === 'Release' ? 'Release the blade' : t; }
+function setMode(md){ S.mode = md; document.querySelectorAll('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.md === md));
+  ['balance','pull','bus'].forEach(k => $('#sp-'+k).hidden = k !== md); $('#tabTable').hidden = $('#tabFit').hidden = md !== 'balance';
+  [['A','lA'],['B','lB'],['C','lC'],['D','lD']].forEach(([x,id],i) => { $('#'+id).textContent = LAB[md][i]; }); $('#wD').textContent = '';
+  resetSim(); setView('live'); S.explainKey = null; syncInputs(); }
+$('#modes').addEventListener('click', e => { const b = e.target.closest('[data-md]'); if (b) setMode(b.dataset.md); });
+function syncInputs(){
+  $('#inM').value = S.m; $('#outM').textContent = S.useMys ? '? (mystery)' : S.m + ' g'; $('#inM').disabled = S.useMys; $('#inL').value = S.L; $('#outL').textContent = S.L + ' cm';
+  $('#btnMys').setAttribute('aria-pressed', S.useMys); $('#mysBox').hidden = !S.useMys;
+  $('#inV').value = S.V; $('#outV').textContent = f1(S.V) + ' m/s'; $('#inMu').value = S.mu; $('#outMu').textContent = f1(S.mu,2);
+  document.querySelectorAll('#objs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ob === S.ob));
+  $('#inAb').value = S.ab; $('#outAb').textContent = f1(S.ab) + ' m/s²'; $('#inPm').value = S.pm; $('#outPm').textContent = S.pm + ' kg';
+  document.querySelectorAll('#bdir button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bd === S.dir)); document.querySelectorAll('#belt button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bl === S.belt));
+  const P = S.pull; $('#pullRes').innerHTML = P.res ? (P.res.carried ? 'Result: dragged along with the sheet.' : S.ob === 'card' ? `Result: ${P.res.ok ? 'the coin dropped into the glass' : 'the coin missed the glass'}.` : `Result: the plate moved ${f1(P.res.moved*100)} cm.`) : 'Press Pull to see what happens.';
+  const B = S.bus; $('#busRes').innerHTML = `Force needed to stop the passenger<br>F = ma = ${S.pm} × ${f1(S.ab)} = <b>${f1(S.pm*S.ab,0)} N</b>` + (B.hit ? `<br>Hits the seat at ${f1(B.hitV)} m/s` : '');
+}
+const bump = () => { resetSim(); S.explainKey = null; syncInputs(); };
+$('#inM').addEventListener('input', e => { S.m = +e.target.value; bump(); }); $('#inL').addEventListener('input', e => { S.L = +e.target.value; bump(); });
+$('#btnMys').onclick = () => { S.useMys = !S.useMys; bump(); };
+$('#inV').addEventListener('input', e => { S.V = +e.target.value; bump(); }); $('#inMu').addEventListener('input', e => { S.mu = +e.target.value; bump(); });
+$('#objs').addEventListener('click', e => { const b = e.target.closest('[data-ob]'); if (!b) return; S.ob = b.dataset.ob; bump(); });
+$('#inAb').addEventListener('input', e => { S.ab = +e.target.value; bump(); }); $('#inPm').addEventListener('input', e => { S.pm = +e.target.value; bump(); });
+$('#bdir').addEventListener('click', e => { const b = e.target.closest('[data-bd]'); if (!b) return; S.dir = b.dataset.bd; bump(); });
+$('#belt').addEventListener('click', e => { const b = e.target.closest('[data-bl]'); if (!b) return; S.belt = b.dataset.bl; bump(); });
+$('#btnClear').onclick = () => { S.rows = []; renderTable(); toast('Results cleared.'); };
+function go(){ snd('click');
+  if (S.mode === 'balance'){ S.bal = {tau:0, timing:true, fin:false, lastN:0}; }
+  else if (S.mode === 'pull'){ S.pull = newPull(); S.pull.ph = 'run'; }
+  else { S.bus = newBus(); S.bus.ph = 'run'; S.hit = false; }
+  S.explainKey = null; }
+function reset(){ resetSim(); syncInputs(); }
+['#hudGo','#cGo','#btnTime','#btnPull','#btnBus'].forEach(id => $(id).onclick = go); ['#hudReset','#cReset'].forEach(id => $(id).onclick = reset);
+$('#speedSeg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; document.querySelectorAll('#speedSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#btnEst').onclick = () => { const v = +$('#inEst').value; if (!$('#inEst').value) return; if (!S.rows.some(r => r.mys)){ toast('Time the mystery mass X on the balance first.'); return; }
+  if (Math.abs(v - S.mys) <= 10){ toast(`Yes: X was ${S.mys} g. Your estimate of ${f1(v,0)} g is within 10 g.`, true); snd('win'); if (S.activeCh === 'mystery') win('mystery', `X = ${S.mys} g.`); S.mys = 5*Math.round((80 + Math.random()*90)/5); S.useMys = false; $('#inEst').value = ''; bump(); }
+  else { toast('Not within 10 g. Draw a horizontal line from the T² of X to the best-fit line, then read down to the m-axis.'); snd('no'); } };
+
+/* ---------- Challenges ---------- */
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+const QB = [
+  ['What is inertia?', 'The tendency of an object to resist a change in its state of rest or motion', ['The force that pulls objects towards the Earth','The energy stored in a moving object','The rate of change of velocity'], 'Inertia is the tendency of an object to stay at rest or keep moving at constant velocity.'],
+  ['A 2 kg trolley and a 5 kg trolley are both at rest. Which is harder to start moving?', 'The 5 kg trolley, because it has more inertia', ['The 2 kg trolley, because it has more inertia','Both are equally hard','The 5 kg trolley, because it has less inertia'], 'The greater the mass, the greater the inertia.'],
+  ['What happens to the period of the inertia balance when the mass increases?', 'It becomes longer', ['It becomes shorter','It does not change','It becomes zero'], 'A larger mass has more inertia, so it oscillates more slowly and T is longer.'],
+  ['Why does a standing passenger lurch forward when a bus brakes suddenly?', 'The passenger tends to keep moving at the original velocity', ['The brakes pull the passenger forward','Gravity increases','The bus pushes the passenger forward with a force'], 'The passenger’s inertia keeps the body moving forward while the bus slows down.'],
+  ['In the tablecloth trick, why does the plate stay on the table?', 'The cloth acts on it for a very short time, so its inertia keeps it almost at rest', ['The plate is too light to move','The cloth has no friction','The plate has no inertia'], 'There is too little time for friction to change the plate’s motion.'],
+  ['Which of these has the smallest inertia?', 'A 50 g tennis ball', ['A 2 kg book','A 70 kg student','A 1000 kg car'], 'Inertia depends on mass, and the 50 g ball has the smallest mass.'],
+  ['What is a seat belt for, in terms of inertia?', 'It supplies the force that slows the passenger down together with the vehicle', ['It reduces the mass of the passenger','It removes the inertia of the passenger','It makes the vehicle stop sooner'], 'Without a belt, the passenger keeps moving forward until something stops them.'],
+  ['A moving trolley has no friction and no net force acting on it. What does it do?', 'It continues at a constant velocity', ['It slows down gradually','It stops at once','It speeds up'], 'With no net force, inertia keeps the velocity constant.']
+];
+function makeQ(){ const q = rnd(QB), opts = shuffle([q[1], ...q[2]]); return {t:q[0], opts, a:opts.indexOf(q[1]), why:q[3]}; }
+const CHALS = [
+  {id:'five', t:'Collect your data', d:'Time 10 oscillations for five different masses on the inertia balance.', hint:'Change the mass of plasticine each time.'},
+  {id:'mystery', t:'The mystery mass X', d:'Use your T²–m graph to find the mass of X within 10 g, then enter it and press Check.', hint:'First time at least three known masses, then time X.'},
+  {id:'cloth', t:'The tablecloth trick', d:'Pull the cloth so the plate moves less than 5 cm and stays on the table.', hint:'Friction needs time to act. How should you pull?'},
+  {id:'coin', t:'Coin into the glass', d:'Flick the card so that the coin drops straight into the glass.', hint:'Try a faster flick, or a smoother card (smaller μ).'},
+  {id:'quiz', t:'Inertia quiz', d:'Answer 3 questions correctly in a row.', quiz:true}
+];
+function renderChallenges(){
+  $('#chList').innerHTML = CHALS.map(c => { const done = S.done.has(c.id), act = S.activeCh === c.id;
+    return `<div class="ch ${done?'done':''} ${act?'active':''}" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel-2)"><b>${done?'✓ ':''}${c.t}</b><p class="note" style="margin:4px 0 8px">${c.d}</p>${act && c.hint ? `<p class="note" style="margin:0 0 8px">Hint: ${c.hint}</p>` : ''}
+      ${act && c.quiz ? '<div class="quiz" id="quizBox"></div>' : `<button class="btn small ${act?'':'primary'}" data-ch="${c.id}">${done?'Do it again':act?'Restart':'Start'}</button>`}</div>`; }).join('');
+  if (S.activeCh === 'quiz') renderQuiz(); }
+function startCh(id){ S.activeCh = id; const c = CHALS.find(x => x.id === id);
+  if (id === 'five'){ S.rows = []; S.useMys = false; setMode('balance'); }
+  else if (id === 'mystery'){ S.rows = []; S.mys = 5*Math.round((80 + Math.random()*90)/5); S.useMys = false; setMode('balance'); }
+  else if (id === 'cloth'){ S.ob = 'cloth'; S.V = 0.5; S.mu = 0.3; setMode('pull'); }
+  else if (id === 'coin'){ S.ob = 'card'; S.V = 0.4; S.mu = 0.3; setMode('pull'); }
+  else { S.quiz = {streak:0, q:makeQ(), answered:false}; }
+  renderChallenges(); toast(`Challenge started: ${c.t}`); }
+function win(id, msg){ const c = CHALS.find(x => x.id === id); S.done.add(id); saveDone(); S.activeCh = null; renderChallenges(); toast(`Challenge complete: ${c.t}. ${msg||''}`, true); snd('win'); }
+function evalCh(){ if (S.activeCh === 'five' && new Set(S.rows.filter(r => !r.mys).map(r => r.g)).size >= 5) win('five', 'Now look at the T²–m graph.');
+  const P = S.pull; if (P.ph === 'done' && P.res && !P.res.carried){ if (S.activeCh === 'cloth' && S.ob === 'cloth' && P.res.ok) win('cloth', `The plate moved only ${f1(Math.abs(P.res.moved)*100)} cm.`); if (S.activeCh === 'coin' && S.ob === 'card' && P.res.ok) win('coin', 'The coin dropped into the glass.'); } }
+function renderQuiz(){ const box = $('#quizBox'); if (!box || !S.quiz) return; const q = S.quiz.q; box.innerHTML = `<p class="note" style="margin:0 0 6px">Streak: <b>${S.quiz.streak}</b> / 3</p><p style="margin:0 0 8px;font-size:13px;line-height:1.5">${q.t}</p><div class="opts">${q.opts.map((o,i) => `<button class="btn small" data-q="${i}">${o}</button>`).join('')}</div><div class="fb" id="qFb" style="margin-top:8px"></div>`; }
+$('#chList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (b){ startCh(b.dataset.ch); return; }
+  const q = e.target.closest('[data-q]'); if (!q || !S.quiz) return;
+  if (q.dataset.q === 'next'){ S.quiz.q = makeQ(); S.quiz.answered = false; renderQuiz(); return; } if (S.quiz.answered) return;
+  const Q = S.quiz.q, ok = +q.dataset.q === Q.a; S.quiz.answered = true; S.quiz.streak = ok ? S.quiz.streak + 1 : 0;
+  document.querySelectorAll('#quizBox [data-q]').forEach(x => { x.disabled = true; if (+x.dataset.q === Q.a) x.classList.add('primary'); });
+  $('#qFb').innerHTML = `<b style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'Correct.':'Not quite.'}</b> ${Q.why}`;
+  if (S.quiz.streak >= 3){ setTimeout(() => win('quiz','Three in a row.'), 900); return; }
+  snd(ok ? 'click' : 'no'); const nb = document.createElement('button'); nb.className = 'btn small primary'; nb.textContent = 'Next question'; nb.dataset.q = 'next'; nb.style.marginTop = '8px'; $('#qFb').after(nb); });
+
+/* ---------- Readouts, sizing, loop ---------- */
+const setT = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
+function updateReadouts(){
+  if (S.mode === 'balance'){ const b = balP(), tau = S.bal.tau, last = S.rows.length ? S.rows[S.rows.length-1] : null;
+    setT('#wA', tau == null ? '0.00 s' : f1(Math.min(tau, 10*b.Td), 2) + ' s'); setT('#wB', tau == null ? '0 / 10' : Math.min(10, Math.floor(tau/b.Td)) + ' / 10'); setT('#wC', last ? last.T.toFixed(3) + ' s' : '–'); setT('#wD', ''); }
+  else if (S.mode === 'pull'){ const P = S.pull; setT('#wA', f1(P.t,3) + ' s'); setT('#wB', f1(P.vs,2) + ' m/s'); setT('#wC', f1(P.vo,2) + ' m/s'); setT('#wD', f1(P.xo*100) + ' cm'); }
+  else { const B = S.bus; setT('#wA', f1(B.t,2) + ' s'); setT('#wB', f1(B.vb) + ' m/s'); setT('#wC', f1(B.vp) + ' m/s'); setT('#wD', S.belt === 'on' ? f1(S.pm*S.ab,0) + ' N' : '–'); } }
+function sizeGraph(){ [GW,GH] = sizeCanvas(gr, gc); } function sizeScene(){ [SW,SH] = sizeCanvas(scn, sc); }
+new ResizeObserver(sizeScene).observe($('#benchWrap')); new ResizeObserver(sizeGraph).observe(document.querySelector('.rbody'));
+const onTheme = () => readTokens(); window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(closeModal);
+  if (e.target.closest('input,select,textarea,button')) return;
+  if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); go(); } else if (e.key === 'r' || e.key === 'R') reset(); else if ('123'.includes(e.key) && e.key) setMode(['balance','pull','bus'][+e.key-1]); });
+let last = performance.now(), uiAcc = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000)*S.speed; last = now;
+  if (!document.hidden){
+    if (S.mode === 'balance' && S.bal.tau != null){ const b = balP(); S.bal.tau += dt; const n = Math.floor(S.bal.tau/b.Td);
+      if (S.bal.timing){ if (n > S.bal.lastN && n <= 10) snd('tick'); S.bal.lastN = n;
+        if (S.bal.tau >= 10*b.Td){ S.bal.timing = false; S.bal.fin = true; const t10 = Math.round(10*b.Td*100)/100, T = t10/10; S.rows.push({g:b.g, t10, T, T2:T*T, mys:S.useMys}); if (S.view === 'tab') renderTable();
+          toast(`${S.useMys ? 'X' : b.g + ' g'}: 10 oscillations took ${t10.toFixed(2)} s, so T = ${T.toFixed(3)} s. Added to the table.`); snd('win'); evalCh(); } } }
+    if (S.mode === 'pull'){ stepPull(S.pull, dt); if (S.pull.ph === 'done' && !S.pull.fin){ S.pull.fin = true; S.explainKey = null; syncInputs(); snd(S.pull.res.ok ? 'win' : 'hit'); evalCh(); } }
+    if (S.mode === 'bus'){ stepBus(S.bus, dt); if (S.bus.hit && !S.hit){ S.hit = true; snd('hit'); syncInputs(); } if (S.bus.ph === 'done' && !S.bus.fin){ S.bus.fin = true; syncInputs(); } }
+  }
+  drawScene(); drawGraphs(); uiAcc += dt; if (uiAcc > .06){ uiAcc = 0; updateReadouts(); renderExplain(); }
+  requestAnimationFrame(frame);
+}
+readTokens(); sizeScene(); sizeGraph(); setMode('balance'); renderChallenges(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
