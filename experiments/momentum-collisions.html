@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Momentum and Collisions · FIZIKIFY</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="FIZIKIFY: conservation of momentum, elastic and inelastic collisions and explosions (KSSM Form 4 Chapter 2)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/fizikify.css">
+<style>
+.rtabs{overflow-x:auto}.rtabs button{white-space:nowrap}
+.scrub{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;background:color-mix(in srgb, var(--panel) 90%, transparent);border:1px solid var(--line);border-radius:9px;padding:6px 10px;backdrop-filter:blur(6px)}
+.scrub input{flex:1;accent-color:var(--accent);min-width:0}
+.scrub span{font-size:12px;color:var(--muted);white-space:nowrap}
+.watch .row{display:grid;grid-template-columns:auto auto;gap:2px 14px;font-size:13px;align-items:baseline}
+.watch .row span{color:var(--muted);text-align:left}.watch .row b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seg-row{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--panel-2)}
+.seg-row .hd{display:flex;align-items:center;gap:8px}
+.seg-row .hd b{font-family:var(--f-display);font-size:15px}
+.seg-row .hd .kind{flex:1;font-size:12px;color:var(--muted)}
+.seg-row .field{gap:2px 8px}
+.seg-row.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.letter{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:12px}
+.calc{font-family:var(--f-mono);font-size:12.5px;background:var(--panel-2);border-radius:8px;padding:8px 10px;line-height:1.7;margin:6px 0 0;overflow-x:auto}
+.explain p{margin:0 0 8px;line-height:1.55}
+.explain h4{margin:12px 0 4px;font-family:var(--f-display);font-size:15px}
+.key{display:grid;gap:6px}
+.key div{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:12.5px;background:var(--panel-2)}
+.key b{color:var(--accent)}
+.cs{width:100%;border-collapse:collapse}
+.cs td,.cs th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:normal}
+.cs canvas{width:150px;height:84px;display:block;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.cs-wrap{overflow-x:auto}
+.quiz canvas{width:100%;height:120px;display:block;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.quiz .opts{display:flex;flex-direction:column;gap:6px}
+.quiz .opts button{text-align:left}
+.quiz .fb{font-size:12.5px;min-height:18px}
+@media (max-width:620px){ .results{height:560px} .scrub span.tl{display:none} }
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl thead th{color:var(--muted);font-weight:600;font-size:11px}
+.tbl tr.tot td,.tbl tr.tot th{font-weight:700;border-top:2px solid var(--line)}
+.tblwrap{overflow-x:auto}
+.conf{border-radius:8px;padding:8px 10px;font-size:12.5px;margin-top:8px;background:var(--panel-2);border:1px solid var(--line)}
+.conf.good{border-color:var(--ok)}.conf.warn{border-color:var(--warn)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="../index.html" aria-label="FIZIKIFY home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="3" rx="1.5" fill="var(--ink)"/><line x1="16" y1="7" x2="23" y2="24" stroke="var(--ink)" stroke-width="1.6"/><circle cx="23.5" cy="25" r="4.5" fill="var(--accent)"/><path d="M8 24 a10 10 0 0 0 8 3" stroke="var(--muted)" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/></svg>
+      FIZIKIFY
+    </a>
+    <nav class="crumb" aria-label="Current experiment"><span class="chip">Form 4</span><span>Ch 2 · Force and Motion I</span><span aria-hidden="true">›</span><b>Momentum and Collisions</b></nav>
+    <div class="top-actions">
+      <button class="btn" id="btnCatalog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span class="txt">Experiments</span></button>
+      <button class="btn" id="btnSheetBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 1.5h6l3 3v10H4z"/><path d="M6.5 7.5h4M6.5 10h4"/></svg><span class="txt">Lab sheet</span></button>
+      <button class="btn icon" id="btnSound" aria-pressed="false" aria-label="Sound effects" title="Sound effects"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 6h3l4-3v10l-4-3H2z"/><path id="sndWave" d="M11.5 5.5a3.5 3.5 0 0 1 0 5" opacity=".3"/></svg></button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="work">
+      <div class="bench-wrap" id="benchWrap">
+        <canvas id="scene" aria-label="Two trolleys on a frictionless track. They collide or spring apart, and their momentum is shown."></canvas>
+        <div class="hud">
+          <button class="btn small primary" id="hudPlay">Play</button>
+          <button class="btn small" id="hudStep" title="Step forward 0.25 s">Step</button>
+          <button class="btn small" id="hudReset" title="Back to t = 0">Reset</button>
+          <span class="sep"></span>
+          <div class="seg" id="speedSeg" role="group" aria-label="Simulation speed"><button data-s="0.25">¼×</button><button data-s="0.5">½×</button><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button></div>
+        </div>
+        <div class="watch" aria-live="off"><span class="label">Live readout</span>
+          <div class="row"><span>t</span><b id="wT">0.00 s</b><span>Σp</span><b id="wP">0.0 kg m/s</b><span>ΣKE</span><b id="wK">0.0 J</b><span>v cm</span><b id="wV">0.0 m/s</b></div></div>
+        <div class="scrub"><span class="tl">Time</span><input type="range" id="scrub" min="0" max="10" step="0.01" value="0" aria-label="Time"><span class="mono" id="scrubT">0.00 / 10.00 s</span></div>
+      </div>
+
+      <div class="results">
+        <div class="rtabs" role="tablist">
+          <button role="tab" aria-selected="true" data-v="p">Momentum</button>
+          <button role="tab" aria-selected="false" data-v="k">Kinetic energy</button>
+          <button role="tab" aria-selected="false" data-v="v">Velocity–time</button>
+        </div>
+        <div class="rbody"><div class="rpane" style="padding:4px 6px"><canvas id="gr" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div></div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-t="insp">Setup</button>
+        <button role="tab" aria-selected="false" data-t="read">Explain</button>
+        <button role="tab" aria-selected="false" data-t="ctrl">Controls</button>
+        <button role="tab" aria-selected="false" data-t="chal">Challenges</button>
+      </div>
+
+      <div class="tabpane" id="tp-insp">
+        <div class="sect"><h3>Type of event</h3><div class="chips" id="types"><button data-ty="elastic">Elastic collision</button><button data-ty="inelastic">Inelastic (stick together)</button><button data-ty="explosion">Explosion</button></div></div>
+        <div class="sect"><h3>Quick setups</h3>
+          <div class="chips" id="presets"><button data-p="swap">Equal masses</button><button data-p="heavy">Heavy hits light</button><button data-p="light">Light hits heavy</button><button data-p="stick">Stick together</button><button data-p="head">Head-on, equal momentum</button><button data-p="boom">Spring explosion</button></div></div>
+        <div class="sect"><h3>Trolley <span class="dot" style="background:var(--tension)"></span>A (left)</h3>
+          <div class="field"><label for="inM1">Mass, m</label><output id="outM1" class="mono"></output><input type="range" id="inM1" min="0.5" max="5" step="0.5"></div>
+          <div class="field" id="fU1"><label for="inU1">Velocity before, u</label><output id="outU1" class="mono"></output><input type="range" id="inU1" min="-6" max="8" step="0.5"></div></div>
+        <div class="sect"><h3>Trolley <span class="dot" style="background:var(--weight)"></span>B (right)</h3>
+          <div class="field"><label for="inM2">Mass, m</label><output id="outM2" class="mono"></output><input type="range" id="inM2" min="0.5" max="5" step="0.5"></div>
+          <div class="field" id="fU2"><label for="inU2">Velocity before, u</label><output id="outU2" class="mono"></output><input type="range" id="inU2" min="-6" max="8" step="0.5"></div>
+          <div class="field" id="fE" hidden><label for="inE">Spring energy released</label><output id="outE" class="mono"></output><input type="range" id="inE" min="2" max="40" step="1"></div></div>
+        <div class="sect"><h3>Before and after</h3><div class="tblwrap"><table class="tbl" id="tbl"></table></div><div class="conf" id="conf"></div></div>
+      </div>
+
+      <div class="tabpane" id="tp-read" hidden>
+        <div class="sect"><h3>What is happening</h3><div class="explain" id="explain"></div></div>
+        <div class="sect"><h3>Key ideas</h3><div class="key" id="keyIdeas"></div></div>
+      </div>
+
+      <div class="tabpane" id="tp-ctrl" hidden>
+        <div class="sect"><h3>Simulation</h3><div class="actgrid"><button class="btn primary" id="cPlay">Play</button><button class="btn" id="cStep">Step 0.25 s</button><button class="btn" id="cReset">Reset to t = 0</button><button class="btn" id="cBack">Step back</button></div></div>
+        <div class="sect"><h3>Display</h3><div class="toggles" id="toggles"></div></div>
+        <div class="sect"><h3>Keyboard</h3><p class="note"><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> step · <kbd>R</kbd> reset · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> choose chart</p></div>
+      </div>
+
+      <div class="tabpane" id="tp-chal" hidden>
+        <p class="note">Each challenge is checked the moment your setup meets the goal. Build it in the Setup tab.</p>
+        <div id="chList" class="sect"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="modal" id="mCatalog" hidden role="dialog" aria-modal="true" aria-labelledby="catTitle"><div class="sheet"><header><h2 id="catTitle">Choose an experiment</h2><button class="btn" data-close>Close</button></header><p class="note">Physics KSSM, organised by chapter. Highlighted experiments are ready.</p><div class="forms" id="catForms"></div></div></div>
+
+<div class="modal" id="mSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet narrow">
+  <header><h2 id="sheetTitle">Lab sheet: Momentum and Collisions</h2><button class="btn" data-close>Close</button></header>
+  <p><span class="chip">Form 4 · Chapter 2 Force and Motion I · Momentum</span></p>
+  <h3>Aim</h3><p>To show that the total momentum of a system is conserved in a collision and in an explosion, and to compare elastic and inelastic collisions.</p>
+  <h3>Key relationships</h3>
+  <ul><li>Momentum, p = mv (unit kg m s⁻¹). It is a vector, so direction matters: take one direction as positive.</li><li><b>Principle of conservation of momentum:</b> in a system with no external force, total momentum before = total momentum after. m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂.</li><li><b>Elastic collision:</b> momentum and kinetic energy are both conserved. The trolleys bounce apart.</li><li><b>Inelastic collision:</b> momentum is conserved, but kinetic energy is lost. If the trolleys stick: m₁u₁ + m₂u₂ = (m₁ + m₂)v.</li><li><b>Explosion:</b> the total momentum is 0 before and after, so m₁v₁ = −m₂v₂. Kinetic energy increases.</li></ul>
+  <h3>Procedure</h3>
+  <ol><li>Choose the type of event and set the masses and velocities. Press <b>Play</b>.</li><li>Read the table in the Setup tab: total momentum before and after.</li><li>Open the Kinetic energy chart. Compare elastic with inelastic.</li><li>Try an explosion with different masses. Which trolley moves faster?</li></ol>
+  <h3>Questions</h3>
+  <ol><li>Is momentum conserved when the trolleys stick together? Is kinetic energy?</li><li>Two equal trolleys collide elastically and one was at rest. What happens?</li><li>In an explosion from rest, why do the trolleys move in opposite directions?</li></ol>
+</div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="../assets/fizikify-data.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const TAU = Math.PI*2;
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const f1 = (v,d=1) => { const x = Math.abs(v) < 0.5*Math.pow(10,-d) ? 0 : v; return x.toFixed(d); };
+
+/* ---------- Model: one-dimensional collision or explosion ---------- */
+const P = { type:'elastic', m1:2, u1:3, m2:2, u2:0, E:16 };
+const PRE = {
+  swap:{type:'elastic', m1:2, u1:4, m2:2, u2:0}, heavy:{type:'elastic', m1:4, u1:3, m2:1, u2:0}, light:{type:'elastic', m1:1, u1:4, m2:4, u2:0},
+  stick:{type:'inelastic', m1:2, u1:4, m2:2, u2:0}, head:{type:'inelastic', m1:2, u1:3, m2:3, u2:-2}, boom:{type:'explosion', m1:1, u1:0, m2:2, u2:0, E:18}
+};
+const wOf = m => 0.9 + 0.22*m;
+function compile(P){
+  const {type, m1, m2} = P, w1 = wOf(m1), w2 = wOf(m2), M = m1 + m2; let u1 = P.u1, u2 = P.u2, v1, v2, coll, tc, gap = 0;
+  if (type === 'explosion'){ u1 = 0; u2 = 0; const E = P.E; v1 = -Math.sqrt(2*E*m2/(m1*M)); v2 = Math.sqrt(2*E*m1/(m2*M)); coll = true; tc = 1.0; }
+  else { coll = u1 > u2 + 1e-9; if (coll){ gap = clamp((u1-u2)*3, 1.5, 9); tc = gap/(u1-u2);
+      if (type === 'elastic'){ v1 = ((m1-m2)*u1 + 2*m2*u2)/M; v2 = ((m2-m1)*u2 + 2*m1*u1)/M; } else { v1 = v2 = (m1*u1 + m2*u2)/M; } }
+    else { v1 = u1; v2 = u2; tc = 1e9; gap = 4; } }
+  const x1_0 = type === 'explosion' ? -w1/2 : -gap/2 - w1/2, x2_0 = type === 'explosion' ? w2/2 : gap/2 + w2/2;
+  const T = coll ? tc + 3.5 : 6;
+  const K = (m,v) => 0.5*m*v*v;
+  return { type, m1, m2, w1, w2, u1, u2, v1, v2, coll, tc, T, x1_0, x2_0, gap,
+    p0:m1*u1 + m2*u2, p1:m1*v1 + m2*v2, k0:K(m1,u1)+K(m2,u2), k1:K(m1,v1)+K(m2,v2), vcm:(m1*u1+m2*u2)/M };
+}
+function at(C, t){
+  t = clamp(t, 0, C.T); const after = C.coll && t >= C.tc, x1c = C.x1_0 + C.u1*Math.min(t, C.coll ? C.tc : t), x2c = C.x2_0 + C.u2*Math.min(t, C.coll ? C.tc : t);
+  let x1, x2, v1, v2;
+  if (after){ const d = t - C.tc; x1 = x1c + C.v1*d; x2 = x2c + C.v2*d; v1 = C.v1; v2 = C.v2; }
+  else { x1 = x1c; x2 = x2c; v1 = C.u1; v2 = C.u2; }
+  const M = C.m1 + C.m2;
+  return { t, after, x1, x2, v1, v2, p1:C.m1*v1, p2:C.m2*v2, k1:0.5*C.m1*v1*v1, k2:0.5*C.m2*v2*v2, xcm:(C.m1*x1+C.m2*x2)/M, since:after ? t - C.tc : -1 };
+}
+
+/* ---------- State ---------- */
+const S = { t:0, playing:true, speed:1, view:'p', loop:true, show:{arrows:true}, sound:false, activeCh:null, done:new Set(), quiz:null, explainKey:null, hold:0 };
+try { JSON.parse(localStorage.getItem('fizikify-momentum-done')||'[]').forEach(x => S.done.add(x)); } catch(e){}
+const saveDone = () => { try { localStorage.setItem('fizikify-momentum-done', JSON.stringify([...S.done])); } catch(e){} };
+let C = compile(P);
+
+/* ---------- Canvas helpers ---------- */
+let TK = {};
+function readTokens(){ const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+  ['--panel','--panel-2','--ink','--muted','--line','--accent','--accent-soft','--wall','--wall-2','--wood-top','--wood-front','--steel','--steel-hi','--vel','--weight','--tension','--ok','--warn'].forEach(n => TK[n.slice(2)] = v(n));
+  TK.fmono = v('--f-mono'); TK.fbody = v('--f-body'); }
+function sizeCanvas(cv, c){ const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1, 2);
+  cv.width = Math.max(1, Math.round(r.width*d)); cv.height = Math.max(1, Math.round(r.height*d)); c.setTransform(d,0,0,d,0,0); return [r.width, r.height]; }
+function niceStep(range, target){ const raw = range/target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function tagc(c, R, txt, x, y, col, align='left'){
+  c.font = `600 11px ${TK.fmono}`; c.textBaseline = 'middle'; const w = c.measureText(txt).width + 10;
+  let bx = align==='right' ? x-w : align==='center' ? x-w/2 : x; bx = clamp(bx, R.x+2, Math.max(R.x+2, R.x+R.w-w-2)); y = clamp(y, R.y+10, R.y+R.h-10);
+  c.fillStyle = TK.panel; c.globalAlpha = .92; rrect(c, bx, y-9, w, 18, 5); c.fill(); c.globalAlpha = 1; c.fillStyle = col; c.textAlign = 'left'; c.fillText(txt, bx+5, y+0.5);
+}
+function arrowc(c,x1,y1,x2,y2,col){ const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if (len<3) return; const a=Math.atan2(dy,dx), hd=Math.min(9,len*.45);
+  c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2.4; c.lineCap='round'; c.setLineDash([]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-hd*.8*Math.cos(a), y2-hd*.8*Math.sin(a)); c.stroke();
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-hd*Math.cos(a-.42), y2-hd*Math.sin(a-.42)); c.lineTo(x2-hd*Math.cos(a+.42), y2-hd*Math.sin(a+.42)); c.closePath(); c.fill(); }
+
+
+/* ---------- Scene: track and trolleys ---------- */
+const scn = $('#scene'), sc = scn.getContext('2d'); let SW = 600, SH = 300; const wheelA = [0, 0];
+const COL = () => ({ A:TK.tension, B:TK.weight });
+function trolley(c, cx, gy, m, mpx, col, name, ang, type, facing, after, st){
+  const bw = wOf(m)*mpx, bh = 0.34*mpx, r = 0.11*mpx, base = gy - 2*r, top = base - bh;
+  c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(cx, gy+1, bw*.55, 3, 0, 0, TAU); c.fill();
+  // masses on top
+  let y = top; const sw = bw*0.66, h1 = 0.12*mpx; const whole = Math.floor(m), half = m - whole;
+  for (let i = 0; i < whole; i++){ y -= h1; c.fillStyle = i%2 ? '#8a97a6' : '#9aa6b4'; rrect(c, cx-sw/2, y, sw, h1-1, 2); c.fill(); }
+  if (half > 0){ const hh = h1*0.5; y -= hh; c.fillStyle = '#b3bdc8'; rrect(c, cx-sw/2, y, sw, hh-1, 2); c.fill(); }
+  // body
+  c.fillStyle = col; rrect(c, cx-bw/2, top, bw, bh, 5); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.28)'; rrect(c, cx-bw/2+3, top+3, bw-6, bh*0.28, 3); c.fill();
+  c.fillStyle = '#fff'; c.font = `700 ${Math.max(10, Math.min(13, bw/6))}px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (bw > 46) c.fillText(`${name} · ${m} kg`, cx, top + bh*0.62);
+  // facing side: buffer / velcro / spring plunger
+  const fx = facing > 0 ? cx + bw/2 : cx - bw/2, pad = type === 'inelastic' ? '#f1c40f' : type === 'explosion' ? '#6b7683' : '#20252b';
+  c.fillStyle = pad; rrect(c, fx - (facing>0?5:-1), top + bh*0.2, 5, bh*0.6, 2); c.fill();
+  if (type === 'inelastic'){ c.strokeStyle = '#5a4a00'; c.lineWidth = 1; for (let k=0;k<4;k++){ const yy = top + bh*0.28 + k*bh*0.13; c.beginPath(); c.moveTo(fx-(facing>0?5:-1), yy); c.lineTo(fx-(facing>0?0:-6), yy); c.stroke(); } }
+  // wheels
+  [-0.3, 0.3].forEach(k => { const wx = cx + k*bw; c.fillStyle = '#222'; c.beginPath(); c.arc(wx, base + r*0.0 + r*0.0 + r, r, 0, TAU); c.fill(); c.fillStyle = '#bbb'; c.beginPath(); c.arc(wx, base + r, r*0.45, 0, TAU); c.fill();
+    c.save(); c.translate(wx, base + r); c.rotate(ang); c.strokeStyle = '#555'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-r*.45,0); c.lineTo(r*.45,0); c.moveTo(0,-r*.45); c.lineTo(0,r*.45); c.stroke(); c.restore(); });
+  return { top: y, bw };
+}
+function drawScene(st){
+  const c = sc, W = SW, H = SH, gy = H*0.60, e = at(C, C.T), span = Math.max(12, Math.abs(e.x2 - e.x1) + C.w1/2 + C.w2/2 + 5, C.gap + C.w1 + C.w2 + 4), mpx = clamp(W/span, 12, 80), mid = (st.x1 + st.x2)/2, X = x => W/2 + (x - mid)*mpx, cl = COL();
+  c.clearRect(0,0,W,H);
+  const sky = c.createLinearGradient(0,0,0,gy); sky.addColorStop(0, TK.wall); sky.addColorStop(1, TK['wall-2']); c.fillStyle = sky; c.fillRect(0,0,W,gy);
+  c.fillStyle = TK.steel; c.fillRect(0, gy, W, 9); c.fillStyle = TK['steel-hi']; c.fillRect(0, gy, W, 2);
+  c.fillStyle = TK['wood-top']; c.fillRect(0, gy+9, W, H-gy-9); c.fillStyle = TK['wood-front']; c.fillRect(0, gy+9, W, 4);
+  c.font = `10px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = 'top';
+  const lo = Math.floor(mid - W/2/mpx) - 1, hi = Math.ceil(mid + W/2/mpx) + 1;
+  const lstep = mpx < 24 ? 5 : mpx < 40 ? 2 : 1; for (let m = Math.ceil(lo/lstep)*lstep; m <= hi; m += lstep){ const x = X(m); c.fillStyle = TK.ink; c.globalAlpha = .45; c.fillRect(x-.5, gy+9, 1, 8); c.globalAlpha = 1; if (lstep > 1 || m%2 === 0){ c.fillStyle = TK.muted; c.fillText(m+' m', x, gy+22); } }
+  c.fillStyle = TK.muted; c.font = `600 10px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText('positive direction  →', W/2, 12);
+  c.textAlign = 'right'; c.fillStyle = st.after ? TK.ok : TK.muted; c.fillText(st.after ? 'AFTER' : 'BEFORE', W-14, 12);
+  // trolleys
+  const ty = gy;
+  const stick = C.type === 'inelastic' && st.after;
+  const a = trolley(c, X(st.x1), ty, C.m1, mpx, cl.A, 'A', wheelA[0], C.type, 1, st.after, st);
+  const b = trolley(c, X(st.x2), ty, C.m2, mpx, cl.B, 'B', wheelA[1], C.type, -1, st.after, st);
+  if (C.type === 'explosion' && !st.after){ c.strokeStyle = '#6b7683'; c.lineWidth = 2.5; c.beginPath(); const sx = X(0), sy = gy - 0.34*mpx - 0.11*mpx*2 + 0.17*mpx; for (let k=0;k<=6;k++){ c.lineTo(sx-6+k*2, sy+(k%2?5:-5)); } c.stroke(); }
+  // contact flash
+  if (C.coll && st.since >= 0 && st.since < 0.45){ const xc = X(C.x1_0 + C.u1*(C.type==='explosion'?0:C.tc) + C.w1/2), yc = gy - 0.34*mpx - 0.11*mpx, k = st.since/0.45; c.strokeStyle = '#ffb703'; c.lineWidth = 2.5; c.globalAlpha = 1-k; c.lineCap = 'round';
+    for (let i=0;i<10;i++){ const an = i/10*TAU, r1 = 8 + k*30, r2 = r1 + 10; c.beginPath(); c.moveTo(xc + Math.cos(an)*r1, yc + Math.sin(an)*r1); c.lineTo(xc + Math.cos(an)*r2, yc + Math.sin(an)*r2); c.stroke(); } c.globalAlpha = 1; }
+  // arrows and labels
+  if (S.show.arrows){ const R = {x:0,y:0,w:W,h:H};
+    [[st.x1, st.v1, st.p1, C.m1, cl.A, 'A', a.top, 'right'], [st.x2, st.v2, st.p2, C.m2, cl.B, 'B', b.top, 'left']].forEach(([x,v,p,m,col,nm,tp,al]) => {
+      const ay = Math.min(tp, gy - 70) - 26, x0 = X(x), len = clamp(v*14, -W*.3, W*.3);
+      if (Math.abs(v) > 0.02) arrowc(c, x0, ay, x0 + len, ay, col);
+      tagc(c, R, `v${nm} = ${f1(v)} m/s`, x0 + (al==='right' ? -4 : 4), ay - 14, col, al);
+      tagc(c, R, `p${nm} = ${f1(p)}`, x0 + (al==='right' ? -4 : 4), ay - 34, TK.ink, al); }); }
+  if (!C.coll){ tagc(c, {x:0,y:0,w:W,h:H}, 'A is not faster than B, so they never meet. Increase A’s velocity.', W/2, gy - 100, TK.warn, 'center'); }
+}
+
+/* ---------- Charts: bars (momentum, energy) and velocity–time ---------- */
+const mini = c => 0;
+function bars(c, R, o){
+  const pad = {l:44, r:12, t:54, b:44}, W = R.w - pad.l - pad.r, H = R.h - pad.t - pad.b, G = o.groups, cl = COL();
+  let mx = 1; G.forEach(g => mx = Math.max(mx, Math.abs(g.b), Math.abs(g.n), Math.abs(g.a))); mx *= 1.18;
+  const lo = o.signed ? -mx : 0, hi = mx, Y = v => R.y + pad.t + H - (v - lo)/(hi - lo)*H, y0 = Y(0), gw = W/G.length;
+  c.save(); c.beginPath(); c.rect(R.x, R.y, R.w, R.h); c.clip();
+  const ys = niceStep(hi - lo, 4); c.font = `10px ${TK.fmono}`; c.lineWidth = 1;
+  for (let v = Math.ceil(lo/ys - 1e-9)*ys; v <= hi + 1e-9; v += ys){ const y = Math.round(Y(v)) + .5; c.strokeStyle = Math.abs(v) < 1e-9 ? TK.muted : TK.line; c.beginPath(); c.moveTo(R.x+pad.l, y); c.lineTo(R.x+R.w-pad.r, y); c.stroke(); c.fillStyle = TK.muted; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(+v.toFixed(1)), R.x+pad.l-5, y); }
+  c.fillStyle = TK.ink; c.font = `600 12px ${TK.fmono}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(o.title, R.x+pad.l+2, R.y+5);
+  // legend
+  const lg = [['Before', TK.muted, 'b'], ['Now', TK.accent, 'n'], ['After', TK.ink, 'a']]; c.font = `11px ${TK.fbody}`; let lx = R.x + R.w - pad.r;
+  for (let i = lg.length-1; i >= 0; i--){ const [t,col,k] = lg[i], w = c.measureText(t).width; lx -= w; c.fillStyle = TK.muted; c.textAlign = 'left'; c.fillText(t, lx, R.y+6); lx -= 14;
+    if (k==='b'){ c.fillStyle = col; c.globalAlpha = .45; c.fillRect(lx, R.y+7, 10, 10); c.globalAlpha = 1; } else if (k==='n'){ c.fillStyle = col; c.fillRect(lx, R.y+7, 10, 10); } else { c.strokeStyle = col; c.setLineDash([3,2]); c.strokeRect(lx+.5, R.y+7.5, 9, 9); c.setLineDash([]); } lx -= 12; }
+  G.forEach((g, i) => { const gx = R.x + pad.l + i*gw, bw = Math.min(46, gw*0.2), gap = bw*0.25, tot = bw*3 + gap*2, bx = gx + (gw - tot)/2, col = g.col === 'A' ? cl.A : g.col === 'B' ? cl.B : TK.accent;
+    const draw = (k, v, style) => { const x = bx + k*(bw+gap), y = Y(v), h = y0 - y; c.save();
+      if (style === 'ghost'){ c.fillStyle = col; c.globalAlpha = .4; c.fillRect(x, Math.min(y,y0), bw, Math.abs(h)); }
+      else if (style === 'solid'){ c.fillStyle = col; c.fillRect(x, Math.min(y,y0), bw, Math.abs(h)); }
+      else { if (o.after){ c.fillStyle = col; c.globalAlpha = .18; c.fillRect(x, Math.min(y,y0), bw, Math.abs(h)); c.globalAlpha = 1; } c.strokeStyle = col; c.lineWidth = 1.6; c.setLineDash([4,3]); c.strokeRect(x+.5, Math.min(y,y0)+.5, bw-1, Math.max(1,Math.abs(h)-1)); }
+      c.restore(); };
+    draw(0, g.b, 'ghost'); draw(1, g.n, 'solid'); draw(2, g.a, 'dash');
+    const nx = bx + (bw+gap) + bw/2, ny = Y(g.n); c.fillStyle = TK.ink; c.font = `600 10.5px ${TK.fmono}`; c.textAlign = 'center'; c.textBaseline = g.n >= 0 ? 'bottom' : 'top'; c.fillText(f1(g.n), nx, ny + (g.n >= 0 ? -3 : 3));
+    c.fillStyle = TK.ink; c.font = `600 11px ${TK.fbody}`; c.textBaseline = 'top'; c.fillText(g.label, gx + gw/2, R.y + R.h - pad.b + 6);
+    c.fillStyle = TK.muted; c.font = `10.5px ${TK.fmono}`; c.fillText(`${f1(g.b)} → ${f1(g.a)}`, gx + gw/2, R.y + R.h - pad.b + 21); });
+  if (o.note) tagc(c, R, o.note, R.x + R.w/2, R.y + 33, o.noteCol || TK.ink, 'center');
+  c.restore();
+}
+function vtGraph(c, R, st){
+  const pad = {l:46, r:14, t:34, b:26}, T = C.T, cl = COL(); let lo = Math.min(0, C.u1, C.u2, C.v1, C.v2), hi = Math.max(0, C.u1, C.u2, C.v1, C.v2); if (hi - lo < 1) { hi += 1; lo -= 1; } const m = (hi-lo)*.15; if (lo < 0) lo -= m; if (hi > 0) hi += m;
+  const X = t => R.x + pad.l + t/T*(R.w - pad.l - pad.r), Y = v => R.y + R.h - pad.b - (v - lo)/(hi - lo)*(R.h - pad.t - pad.b);
+  c.save(); c.beginPath(); c.rect(R.x, R.y, R.w, R.h); c.clip(); c.lineWidth = 1; c.font = `10px ${TK.fmono}`;
+  const ys = niceStep(hi - lo, 4), xs = niceStep(T, 6);
+  for (let v = Math.ceil(lo/ys - 1e-9)*ys; v <= hi + 1e-9; v += ys){ const y = Math.round(Y(v)) + .5; c.strokeStyle = Math.abs(v) < 1e-9 ? TK.muted : TK.line; c.beginPath(); c.moveTo(R.x+pad.l, y); c.lineTo(R.x+R.w-pad.r, y); c.stroke(); c.fillStyle = TK.muted; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(String(+v.toFixed(1)), R.x+pad.l-5, y); }
+  for (let t = 0; t <= T + 1e-9; t += xs){ const x = Math.round(X(t)) + .5; c.strokeStyle = TK.line; c.beginPath(); c.moveTo(x, R.y+pad.t); c.lineTo(x, R.y+R.h-pad.b); c.stroke(); c.fillStyle = TK.muted; c.textAlign = 'center'; c.textBaseline = 'top'; c.fillText(String(+t.toFixed(1)), x, R.y+R.h-pad.b+4); }
+  c.fillStyle = TK.ink; c.font = `600 12px ${TK.fmono}`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText('Velocity–time graph of A and B', R.x+pad.l+2, R.y+5);
+  c.font = `10.5px ${TK.fmono}`; c.textAlign = 'right'; c.fillStyle = TK.muted; c.textAlign = 'left'; c.fillText('v / m s⁻¹', R.x+4, R.y+pad.t-14); c.textAlign = 'right'; c.fillText('t / s', R.x+R.w-pad.r, R.y+R.h-pad.b-14);
+  if (C.coll){ c.strokeStyle = TK.muted; c.setLineDash([4,3]); c.beginPath(); c.moveTo(X(C.tc), R.y+pad.t); c.lineTo(X(C.tc), R.y+R.h-pad.b); c.stroke(); c.setLineDash([]); c.fillStyle = TK.muted; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.font = `600 10px ${TK.fmono}`; c.fillText(C.type === 'explosion' ? 'release' : 'collision', X(C.tc), R.y+pad.t-2); }
+  const line = (u, v, col, off) => { const tcx = C.coll ? C.tc : T; const p = () => { c.beginPath(); c.moveTo(X(0), Y(u)); c.lineTo(X(tcx), Y(u)); if (C.coll){ c.lineTo(X(tcx), Y(v)); c.lineTo(X(T), Y(v)); } };
+    c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round'; c.globalAlpha = .3; p(); c.stroke(); c.globalAlpha = 1; c.save(); c.beginPath(); c.rect(R.x, R.y, X(st.t) - R.x, R.h); c.clip(); p(); c.stroke(); c.restore(); };
+  line(C.u1, C.v1, cl.A); c.translate(0, 0); line(C.u2, C.v2, cl.B);
+  c.strokeStyle = TK.ink; c.globalAlpha = .5; c.setLineDash([2,3]); c.beginPath(); c.moveTo(X(st.t), R.y+pad.t-4); c.lineTo(X(st.t), R.y+R.h-pad.b); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+  [[st.v1, cl.A, 'A'], [st.v2, cl.B, 'B']].forEach(([v,col,n]) => { c.fillStyle = col; c.strokeStyle = TK.panel; c.lineWidth = 2; c.beginPath(); c.arc(X(st.t), Y(v), 5, 0, TAU); c.fill(); c.stroke(); });
+  c.font = `600 11px ${TK.fbody}`; c.textAlign = 'left'; c.textBaseline = 'top'; const nar = R.w < 520, ly = nar ? R.y+22 : R.y+6; let lx = nar ? R.x + pad.l + 2 : R.x + R.w - pad.r - 170; [['A', cl.A],['B', cl.B]].forEach(([n,col],i) => { c.fillStyle = col; c.fillRect(lx + i*88, ly+5, 12, 4); c.fillStyle = TK.ink; c.fillText('Trolley '+n, lx + i*88 + 16, ly); });
+  c.restore();
+}
+const gr = $('#gr'), gc = gr.getContext('2d'); let GW = 600, GH = 260;
+function drawGraphs(st){
+  const c = gc, R = {x:0, y:0, w:GW, h:GH}; c.clearRect(0,0,GW,GH);
+  if (S.view === 'v'){ vtGraph(c, R, st); return; }
+  const k = S.view === 'k', G = k ? [{label:'Trolley A', col:'A', b:0.5*C.m1*C.u1*C.u1, n:st.k1, a:0.5*C.m1*C.v1*C.v1}, {label:'Trolley B', col:'B', b:0.5*C.m2*C.u2*C.u2, n:st.k2, a:0.5*C.m2*C.v2*C.v2}, {label:'Total', col:'T', b:C.k0, n:st.k1+st.k2, a:C.k1}]
+    : [{label:'Trolley A', col:'A', b:C.m1*C.u1, n:st.p1, a:C.m1*C.v1}, {label:'Trolley B', col:'B', b:C.m2*C.u2, n:st.p2, a:C.m2*C.v2}, {label:'Total', col:'T', b:C.p0, n:st.p1+st.p2, a:C.p1}];
+  let note = '', nc = TK.ok; const dk = C.k1 - C.k0;
+  if (!C.coll) note = 'No collision yet: nothing changes'; else if (!k) note = `Σp before = ${f1(C.p0)}   Σp after = ${f1(C.p1)}   (conserved)`;
+  else if (Math.abs(dk) < 0.05) note = 'Kinetic energy is conserved (elastic)'; else if (dk < 0){ note = `Kinetic energy lost: ${f1(-dk)} J (heat and sound)`; nc = TK.warn; } else note = `Kinetic energy gained: ${f1(dk)} J (from the spring)`;
+  bars(c, R, {title: k ? 'Kinetic energy / J' : 'Momentum / kg m s⁻¹', groups:G, signed:!k, after:st.after, note, noteCol:nc});
+}
+
+/* ---------- Readouts ---------- */
+const setT = (id, v) => { const el = $(id); if (el.textContent !== v) el.textContent = v; };
+function updateReadouts(st){
+  setT('#wT', f1(S.t,2)+' s'); setT('#wP', f1(st.p1+st.p2)+' kg m/s'); setT('#wK', f1(st.k1+st.k2)+' J'); setT('#wV', f1(C.vcm)+' m/s');
+  const sc2 = $('#scrub'); if (document.activeElement !== sc2) sc2.value = S.t; setT('#scrubT', `${f1(S.t,2)} / ${f1(C.T,2)} s`);
+}
+function syncPlay(){ const atEnd = S.t >= C.T - 1e-6; const lbl = S.playing ? 'Pause' : (atEnd ? 'Replay' : 'Play'); ['#hudPlay','#cPlay'].forEach(id => { $(id).textContent = lbl; }); }
+$('#scrub').addEventListener('input', e => { S.playing = false; S.t = +e.target.value; syncPlay(); });
+
+/* ---------- Setup tab ---------- */
+function renderTable(){
+  const A = [['v of A (m/s)', C.u1, C.v1], ['v of B (m/s)', C.u2, C.v2], ['p of A', C.m1*C.u1, C.m1*C.v1], ['p of B', C.m2*C.u2, C.m2*C.v2], ['Total p', C.p0, C.p1, 1], ['KE of A (J)', .5*C.m1*C.u1**2, .5*C.m1*C.v1**2], ['KE of B (J)', .5*C.m2*C.u2**2, .5*C.m2*C.v2**2], ['Total KE (J)', C.k0, C.k1, 1]];
+  $('#tbl').innerHTML = '<thead><tr><th></th><th>Before</th><th>After</th></tr></thead><tbody>' + A.map(r => `<tr class="${r[3]?'tot':''}"><td>${r[0]}</td><td>${f1(r[1],2)}</td><td>${C.coll ? f1(r[2],2) : '–'}</td></tr>`).join('') + '</tbody>';
+  const cf = $('#conf'); let h, cls = 'good';
+  if (!C.coll){ h = 'No collision: A is not faster than B. Raise u of A or lower u of B.'; cls = 'warn'; }
+  else { const dk = C.k1 - C.k0; h = `<b>Momentum conserved:</b> ${f1(C.p0,2)} = ${f1(C.p1,2)} kg m/s ✓<br>`;
+    if (Math.abs(dk) < 0.005) h += '<b>Kinetic energy conserved</b> (elastic) ✓'; else if (dk < 0){ h += `<b>Kinetic energy lost:</b> ${f1(-dk,2)} J (to heat and sound)`; cls = 'warn'; } else h += `<b>Kinetic energy gained:</b> ${f1(dk,2)} J (from the spring)`; }
+  cf.className = 'conf ' + cls; cf.innerHTML = h;
+}
+function syncInputs(){
+  const ex = P.type === 'explosion';
+  $('#inM1').value = P.m1; $('#inM2').value = P.m2; $('#inU1').value = P.u1; $('#inU2').value = P.u2; $('#inE').value = P.E;
+  $('#outM1').textContent = f1(P.m1) + ' kg'; $('#outM2').textContent = f1(P.m2) + ' kg'; $('#outU1').textContent = f1(P.u1) + ' m/s'; $('#outU2').textContent = f1(P.u2) + ' m/s'; $('#outE').textContent = f1(P.E,0) + ' J';
+  $('#fU1').hidden = ex; $('#fU2').hidden = ex; $('#fE').hidden = !ex;
+  document.querySelectorAll('#types button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ty === P.type));
+}
+function changed(restart){
+  C = compile(P); $('#scrub').max = C.T; if (restart){ S.t = 0; S.playing = true; S.hold = 0; } S.t = clamp(S.t, 0, C.T);
+  syncInputs(); renderTable(); S.explainKey = null; checkCh(); syncPlay();
+}
+[['#inM1','m1'],['#inM2','m2'],['#inU1','u1'],['#inU2','u2'],['#inE','E']].forEach(([id,k]) => $(id).addEventListener('input', e => { P[k] = +e.target.value; document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed','false')); changed(true); }));
+$('#types').addEventListener('click', e => { const b = e.target.closest('[data-ty]'); if (!b) return; P.type = b.dataset.ty; if (P.type === 'explosion'){ P.u1 = 0; P.u2 = 0; } else if (P.u1 <= P.u2){ P.u1 = 3; P.u2 = 0; } document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed','false')); changed(true); });
+$('#presets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; Object.assign(P, {E:16}, PRE[b.dataset.p]); document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed', x === b)); changed(true); });
+
+/* ---------- Explain ---------- */
+const KEY = {
+  elastic:[['Momentum','is conserved: m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂.'],['Kinetic energy','is also conserved, so the trolleys bounce apart.'],['Speed of approach','= speed of separation: u₁ − u₂ = v₂ − v₁.'],['Equal masses','swap velocities.']],
+  inelastic:[['Momentum','is conserved: m₁u₁ + m₂u₂ = (m₁ + m₂)v.'],['Kinetic energy','is not conserved. Some becomes heat and sound.'],['After the collision','the trolleys move together with one velocity.']],
+  explosion:[['Before','the total momentum is 0 (both at rest).'],['After','the total momentum is still 0: m₁v₁ = −m₂v₂.'],['The lighter trolley','moves faster, in the opposite direction.'],['Kinetic energy','increases: it comes from the spring.']]
+};
+function explainHTML(){
+  const m1 = C.m1, m2 = C.m2, d = x => f1(x,2);
+  if (!C.coll && C.type !== 'explosion') return '<p><b>No collision.</b> Trolley A must move faster than trolley B (u₁ &gt; u₂) to catch up. Nothing changes, so the momentum stays the same.</p>';
+  let h;
+  if (C.type === 'elastic'){
+    h = `<p><b>Elastic collision.</b> The trolleys bounce apart. Both momentum and kinetic energy are conserved.</p>
+    <div class="calc">m₁u₁ + m₂u₂<br>= (${f1(m1)})(${f1(C.u1)}) + (${f1(m2)})(${f1(C.u2)}) = <b>${d(C.p0)}</b><br>m₁v₁ + m₂v₂<br>= (${f1(m1)})(${f1(C.v1)}) + (${f1(m2)})(${f1(C.v2)}) = <b>${d(C.p1)}</b><br><br>approach: u₁ − u₂ = ${d(C.u1-C.u2)}<br>separation: v₂ − v₁ = ${d(C.v2-C.v1)}</div>`;
+    if (Math.abs(m1-m2) < 1e-9) h += '<p>The masses are equal, so the trolleys <b>swap velocities</b>.</p>'; else if (m1 > m2) h += '<p>The heavier trolley A keeps moving forward after the collision. The light trolley B shoots ahead faster.</p>'; else h += '<p>The light trolley A <b>rebounds</b>' + (C.v1 < 0 ? '' : ' (or slows right down)') + ' off the heavier trolley B.</p>';
+  } else if (C.type === 'inelastic'){
+    h = `<p><b>Inelastic collision.</b> The trolleys stick together and move with a common velocity. Momentum is conserved, but kinetic energy is lost.</p>
+    <div class="calc">m₁u₁ + m₂u₂ = (m₁ + m₂)v<br>(${f1(m1)})(${f1(C.u1)}) + (${f1(m2)})(${f1(C.u2)}) = (${f1(m1+m2)})v<br>${d(C.p0)} = ${f1(m1+m2)}v<br>v = <b>${d(C.v1)} m/s</b><br><br>KE before = ${d(C.k0)} J<br>KE after = ${d(C.k1)} J<br>lost = <b>${d(C.k0-C.k1)} J</b></div>`;
+    if (Math.abs(C.p0) < 1e-6) h += '<p>The total momentum was 0, so the trolleys <b>stop dead</b>.</p>';
+  } else {
+    h = `<p><b>Explosion.</b> A spring pushes the trolleys apart. They start at rest, so the total momentum is 0 before and after.</p>
+    <div class="calc">0 = m₁v₁ + m₂v₂<br>m₁v₁ = −m₂v₂<br>(${f1(m1)})(${f1(C.v1)}) = −(${f1(m2)})(${f1(C.v2)})<br>${d(m1*C.v1)} = ${d(-m2*C.v2)}<br><br>v₁ : v₂ = m₂ : m₁ = ${f1(m2)} : ${f1(m1)}<br>KE gained = <b>${d(C.k1)} J</b> (spring energy)</div><p>${m1 < m2 ? 'Trolley A is lighter, so it moves faster.' : m1 > m2 ? 'Trolley B is lighter, so it moves faster.' : 'The masses are equal, so the speeds are equal.'}</p>`;
+  }
+  const J = m1*(C.v1-C.u1); h += `<p class="note">Impulse on A = Δp = m₁(v₁ − u₁) = <b>${d(J)} N s</b>. B receives the equal and opposite impulse, ${d(-J)} N s (Newton’s third law).</p>`;
+  return h;
+}
+function renderExplain(){ const key = JSON.stringify(P); if (S.explainKey === key) return; S.explainKey = key; $('#explain').innerHTML = explainHTML(); $('#keyIdeas').innerHTML = KEY[P.type].map(([a,b]) => `<div><b>${a}</b> ${b}</div>`).join(''); }
+/* ---------- Toasts, tabs, modals, catalog ---------- */
+function toast(msg, win){ const t = document.createElement('div'); t.className = 'toast'+(win?' win':''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(), win?6000:3800); while ($('#toasts').children.length>3) $('#toasts').firstChild.remove(); }
+function showTab(k){ document.querySelectorAll('.tabs [data-t]').forEach(x => { const on = x.dataset.t === k; x.setAttribute('aria-selected', on); $('#tp-'+x.dataset.t).hidden = !on; }); S.explainKey = null; }
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) showTab(b.dataset.t); };
+FZ.renderCatalog($('#catForms'), '../', 'momentum-collisions');
+function openModal(m){ m.hidden = false; m.querySelector('[data-close]').focus(); }
+function closeModal(m){ m.hidden = true; }
+$('#btnCatalog').onclick = () => openModal($('#mCatalog'));
+$('#btnSheetBtn').onclick = () => openModal($('#mSheet'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModal(m); }));
+
+
+/* ---------- Chart choice ---------- */
+function setView(v){ S.view = v; document.querySelectorAll('.rtabs [data-v]').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v)); sizeGraph(); }
+document.querySelector('.rtabs').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setView(b.dataset.v); });
+/* ---------- Display toggles + sound ---------- */
+const TOGS = [['arrows','Velocity arrows and labels'],['loop','Loop the event']];
+$('#toggles').innerHTML = TOGS.map(([k,l]) => `<div class="tog"><span class="lbl"><label for="tg-${k}">${l}</label></span><span class="switch"><input type="checkbox" id="tg-${k}" data-k="${k}" checked><span></span></span></div>`).join('')
+  + `<div class="tog"><span class="lbl"><label for="tg-sound">Sound effects</label></span><span class="switch"><input type="checkbox" id="tg-sound"><span></span></span></div>`;
+$('#toggles').onchange = e => { const k = e.target.dataset.k; if (k === 'loop') S.loop = e.target.checked; else if (k) S.show[k] = e.target.checked; else if (e.target.id === 'tg-sound') setSound(e.target.checked); };
+let AC = null, eng = null;
+function tone(f,d,type='sine',vol=.08,when=0){ const t = AC.currentTime+when, o = AC.createOscillator(), g = AC.createGain(); o.type=type; o.frequency.value=f; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
+function snd(k){ if (!S.sound || !AC) return; if (k==='click') tone(620,.05,'triangle',.06); else if (k==='win'){ tone(660,.18,'sine',.08); tone(880,.18,'sine',.08,.12); tone(1320,.3,'sine',.07,.24); } else if (k==='no') tone(220,.2,'sawtooth',.04); else if (k==='hit'){ tone(180,.12,'square',.07); tone(90,.18,'sine',.09); } else if (k==='boom'){ tone(120,.25,'sawtooth',.06); tone(70,.3,'sine',.1); } }
+function setSound(on){ S.sound = on; if (on && !AC){ try { AC = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ S.sound = false; } }
+  if (S.sound && AC){ AC.resume && AC.resume(); if (!eng){ const o = AC.createOscillator(), g = AC.createGain(); o.type='sawtooth'; o.frequency.value=60; g.gain.value=0; o.connect(g).connect(AC.destination); o.start(); eng = {o,g}; } }
+  if (eng && !S.sound) eng.g.gain.value = 0;
+  $('#sndWave').setAttribute('opacity', S.sound?1:.3); $('#btnSound').setAttribute('aria-pressed', S.sound); $('#tg-sound').checked = S.sound; }
+$('#btnSound').onclick = () => setSound(!S.sound);
+
+
+/* ---------- Challenges ---------- */
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+function shuffle(a){ for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function makeQ(){
+  const k = rnd(['stick','boom','swap']);
+  if (k === 'stick'){ const m1 = rnd([1,2,3]), m2 = rnd([1,2,3]), n = rnd([1,2,3]), u = (m1+m2)*n, v = m1*n; const o = new Set([v, u/2, m2*n, u]); while (o.size < 4) o.add(v + o.size); const opts = shuffle([...o].slice(0,4).map(x => `${f1(x)} m/s`));
+    return {t:`Trolley A (${m1} kg) moves at ${u} m/s and sticks to trolley B (${m2} kg), which is at rest. What is their velocity after the collision?`, opts, a:opts.indexOf(`${f1(v)} m/s`), why:`(${m1})(${u}) = (${m1+m2})v, so v = ${f1(v)} m/s. Momentum is conserved.`}; }
+  if (k === 'boom'){ const m2 = rnd([1,2,4]), m1 = rnd([1,2,3,4].filter(x => x !== m2)), s = m2*rnd([1,2]), v2 = m1*s/m2; const o = new Set([`${f1(v2)} m/s to the right`, `${f1(v2)} m/s to the left`, `${f1(s)} m/s to the right`, `${f1(m2*s/m1)} m/s to the right`]); let q = 1; while (o.size < 4) o.add(`${f1(v2+q++)} m/s to the right`); const opts = shuffle([...o]);
+    return {t:`Two trolleys at rest are pushed apart by a spring. A (${m1} kg) moves to the left at ${s} m/s. B has a mass of ${m2} kg. What is the velocity of B?`, opts, a:opts.indexOf(`${f1(v2)} m/s to the right`), why:`0 = m₁v₁ + m₂v₂, so v₂ = ${m1}(${s}) / ${m2} = ${f1(v2)} m/s, in the opposite direction (to the right).`}; }
+  const m = rnd([1,2,3]), u = rnd([2,3,4,5]); const opts = shuffle([`A stops, B moves at ${u} m/s`, `both move at ${f1(u/2)} m/s`, `A moves at ${u} m/s, B moves at ${u} m/s`, `A rebounds at ${u} m/s, B stays at rest`]);
+  return {t:`Trolley A (${m} kg) moves at ${u} m/s and hits an identical trolley B at rest in an elastic collision. What happens?`, opts, a:opts.indexOf(`A stops, B moves at ${u} m/s`), why:'For equal masses in an elastic collision the velocities swap: momentum and kinetic energy are both conserved.'};
+}
+const CHALS = [
+  {id:'stop', t:'Dead stop', d:'Make the trolleys stick together and stop dead after colliding (v = 0).', hint:'Total momentum must be 0 before the collision: use opposite velocities.', start:{type:'inelastic', m1:2, u1:4, m2:2, u2:0, E:16}, ok:c => c.type === 'inelastic' && c.coll && Math.abs(c.v1) < 0.01 && Math.abs(c.u1) >= 1},
+  {id:'cradle', t:'Newton’s cradle', d:'Elastic collision where A stops dead and B moves off.', hint:'Which mass relationship makes the velocities swap?', start:{type:'elastic', m1:3, u1:3, m2:1, u2:0, E:16}, ok:c => c.type === 'elastic' && c.coll && Math.abs(c.v1) < 0.01 && c.u1 >= 2},
+  {id:'bounce', t:'Bounce back', d:'Elastic collision where A rebounds backwards at 2 m/s or more.', hint:'A light trolley hitting a heavy trolley rebounds.', start:{type:'elastic', m1:2, u1:3, m2:2, u2:0, E:16}, ok:c => c.type === 'elastic' && c.coll && c.v1 <= -2},
+  {id:'recoil', t:'Recoil ratio', d:'Explosion where A moves exactly twice as fast as B.', hint:'m₁v₁ = −m₂v₂. How must the masses compare?', start:{type:'explosion', m1:2, u1:0, m2:2, u2:0, E:16}, ok:c => c.type === 'explosion' && Math.abs(Math.abs(c.v1) - 2*Math.abs(c.v2)) < 0.02},
+  {id:'quiz', t:'Predict the result', d:'Work out the velocities yourself: 3 correct in a row.', quiz:true}
+];
+function renderChallenges(){
+  $('#chList').innerHTML = CHALS.map(c => { const done = S.done.has(c.id), act = S.activeCh === c.id;
+    return `<div class="ch ${done?'done':''} ${act?'active':''}" style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel-2)">
+      <b>${done?'✓ ':''}${c.t}</b><p class="note" style="margin:4px 0 8px">${c.d}</p>${act && c.hint ? `<p class="note" style="margin:0 0 8px">Hint: ${c.hint}</p>` : ''}
+      ${act && c.quiz ? '<div class="quiz" id="quizBox"></div>' : `<button class="btn small ${act?'':'primary'}" data-ch="${c.id}">${done?'Do it again':act?'Restart':'Start'}</button>`}</div>`; }).join('');
+  if (S.activeCh === 'quiz') renderQuiz();
+}
+function startCh(id){ S.activeCh = id; const c = CHALS.find(x => x.id === id);
+  if (c.quiz){ S.quiz = {streak:0, q:makeQ(), answered:false}; } else { Object.assign(P, c.start); document.querySelectorAll('#presets button').forEach(x => x.setAttribute('aria-pressed','false')); changed(true); }
+  renderChallenges(); toast(`Challenge started: ${c.t}`); snd('click'); }
+function win(id, msg){ const c = CHALS.find(x => x.id === id); S.done.add(id); saveDone(); S.activeCh = null; renderChallenges(); toast(`Challenge complete: ${c.t}. ${msg||''}`, true); snd('win'); }
+function checkCh(){ const c = CHALS.find(x => x.id === S.activeCh); if (!c || c.quiz) return; if (c.ok(C)) win(c.id, `v₁ = ${f1(C.v1)} m/s, v₂ = ${f1(C.v2)} m/s.`); }
+function renderQuiz(){ const box = $('#quizBox'); if (!box || !S.quiz) return; const q = S.quiz.q;
+  box.innerHTML = `<p class="note" style="margin:0 0 6px">Streak: <b>${S.quiz.streak}</b> / 3</p><p style="margin:0 0 8px;font-size:13px;line-height:1.5">${q.t}</p><div class="opts">${q.opts.map((o,i) => `<button class="btn small" data-q="${i}">${o}</button>`).join('')}</div><div class="fb" id="qFb" style="margin-top:8px"></div>`; }
+$('#chList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]'); if (b){ startCh(b.dataset.ch); return; }
+  const q = e.target.closest('[data-q]'); if (!q || !S.quiz) return;
+  if (q.dataset.q === 'next'){ S.quiz.q = makeQ(); S.quiz.answered = false; renderQuiz(); return; }
+  if (S.quiz.answered) return;
+  const Q = S.quiz.q, ok = +q.dataset.q === Q.a; S.quiz.answered = true; S.quiz.streak = ok ? S.quiz.streak + 1 : 0;
+  document.querySelectorAll('#quizBox [data-q]').forEach(x => { x.disabled = true; if (+x.dataset.q === Q.a) x.classList.add('primary'); });
+  $('#qFb').innerHTML = `<b style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'Correct.':'Not quite.'}</b> ${Q.why}`;
+  if (S.quiz.streak >= 3){ setTimeout(() => win('quiz','Three in a row.'), 900); return; }
+  snd(ok ? 'click' : 'no'); const nb = document.createElement('button'); nb.className = 'btn small primary'; nb.textContent = 'Next question'; nb.dataset.q = 'next'; nb.style.marginTop = '8px'; $('#qFb').after(nb); });
+
+/* ---------- Controls ---------- */
+function togglePlay(){ if (S.t >= C.T - 1e-6){ S.t = 0; S.playing = true; } else S.playing = !S.playing; S.hold = 0; syncPlay(); snd('click'); }
+function stepBy(d){ S.playing = false; S.t = clamp(S.t + d, 0, C.T); syncPlay(); }
+function resetT(){ S.t = 0; S.playing = false; S.hold = 0; syncPlay(); }
+['#hudPlay','#cPlay'].forEach(id => $(id).onclick = togglePlay);
+['#hudStep','#cStep'].forEach(id => $(id).onclick = () => stepBy(0.25));
+$('#cBack').onclick = () => stepBy(-0.25);
+['#hudReset','#cReset'].forEach(id => $(id).onclick = resetT);
+$('#speedSeg').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.speed = +b.dataset.s; document.querySelectorAll('#speedSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(closeModal);
+  if (e.target.closest('input,select,textarea,button') && e.key === ' ') return; if (e.target.closest('input[type=text],select,textarea')) return;
+  if (e.key === ' '){ e.preventDefault(); togglePlay(); } else if (e.key === 'ArrowRight'){ e.preventDefault(); stepBy(.25); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); stepBy(-.25); }
+  else if (e.key === 'r' || e.key === 'R') resetT(); else if ('123'.includes(e.key) && e.key) setView(['p','k','v'][+e.key-1]); });
+gr.addEventListener('pointerdown', e => { if (S.view !== 'v') return; gr.setPointerCapture(e.pointerId); gr._d = true; gr.onpointermove(e); });
+gr.onpointermove = e => { if (!gr._d) return; const r = gr.getBoundingClientRect(); S.playing = false; S.t = clamp((e.clientX - r.left - 46)/(r.width - 60), 0, 1)*C.T; syncPlay(); };
+['pointerup','pointercancel'].forEach(n => gr.addEventListener(n, () => gr._d = false));
+
+/* ---------- Sizing, loop, init ---------- */
+function sizeGraph(){ [GW,GH] = sizeCanvas(gr, gc); }
+function sizeScene(){ [SW,SH] = sizeCanvas(scn, sc); }
+new ResizeObserver(sizeScene).observe($('#benchWrap'));
+new ResizeObserver(sizeGraph).observe(document.querySelector('.rbody'));
+const onTheme = () => readTokens();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
+new MutationObserver(onTheme).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+let last = performance.now(), uiAcc = 0;
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000); last = now;
+  if (S.playing && !document.hidden){
+    if (S.t >= C.T - 1e-6){ S.hold += dt; if (S.loop && S.hold > 1.2){ S.t = 0; S.hold = 0; } else if (!S.loop){ S.playing = false; syncPlay(); } }
+    else { S.t = Math.min(C.T, S.t + dt*S.speed); S.hold = 0; if (S.t >= C.T - 1e-6 && !S.loop){ S.playing = false; syncPlay(); } }
+  }
+  const st = at(C, S.t), step = S.playing ? dt*S.speed : 0; wheelA[0] += st.v1*step/0.11; wheelA[1] += st.v2*step/0.11;
+  if (eng && S.sound) { eng.g.gain.value = 0; }
+  if (S.sound && AC && C.coll && !S.hit && st.after){ S.hit = true; snd(C.type === 'explosion' ? 'boom' : 'hit'); } if (!st.after) S.hit = false;
+  drawScene(st); drawGraphs(st);
+  uiAcc += dt; if (uiAcc > .08){ uiAcc = 0; updateReadouts(st); renderExplain(); }
+  requestAnimationFrame(frame);
+}
+readTokens(); sizeScene(); sizeGraph(); changed(true); renderChallenges();
+document.querySelector('#presets [data-p=swap]').setAttribute('aria-pressed','true');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
